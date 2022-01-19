@@ -8,13 +8,13 @@ sap.ui.define([
 	return BaseController.extend("com.serhatmercan.Controller", {
 
 		onInit: function () {
-			const oModel = new JSONModel({
-				Busy: false,
-				Items: [],
-				Value: ""
-			});
-
-			this.setModel(oModel, "model");
+			this.setModel(
+				new JSONModel({
+					Busy: false,
+					Items: [],
+					Value: ""
+				}), "model"
+			);
 
 			const sID = Util.getID();
 		}
