@@ -1,4 +1,7 @@
-	sap.ui.define([], function () {
+	sap.ui.define([
+		"sap/m/MessageBox",
+		"sap/m/MessageToast",
+	], function (MessageBox, MessageToast) {
 		"use strict";
 		return sap.ui.controller("com.serhatmercan.ext.controller.ListReportExt", {
 
@@ -15,6 +18,9 @@
 				const aSelectedData = this.extensionAPI.getSelectedContexts().map(oItem => {
 					return oItem.getObject();
 				});
+				const oView = this.getView();
+				const oModel = oView.getModel();
+				const oResourceBundle = oView.getModel("@i18n").getResourceBundle();
 			},
 
 			modifyStartupExtension: function (oStartupObject) {
@@ -26,6 +32,7 @@
 			},
 
 			onAfterRendering: function () {
+				// Component ID: com.serhatmercan.listreport
 				const oTableModel = this.getView().byId(
 					"com.serhatmercan.listreport::sap.suite.ui.generic.template.ListReport.view.ListReport::MainSet--GridTable").getModel();
 
@@ -79,6 +86,27 @@
 
 			onGoToDetail: function () {},
 
+			onGoToExternalPage: function () {
+				const aContexts = this.extensionAPI.getSelectedContexts();
+				const oView = this.getView();
+				const oModel = oView.getModel();
+				const oResourceBundle = oView.getModel("@i18n").getResourceBundle();
+
+				if (aContexts.length === 0) {
+					return;
+				}
+
+				sap.ushell.Container.getService("CrossApplicationNavigation").toExternal({
+					target: {
+						semanticObject: "SM_FIORI_APP",
+						action: "display"
+					},
+					params: {
+						ID: oModel.getProperty(aContexts[0].getPath() + "/ID")
+					}
+				});
+			},
+
 			onInit: function () {
 				// HeaderSet: Main Entity
 				// Items: Association Name
@@ -100,6 +128,44 @@
 				oContext.Items.__list.forEach(sPath => {
 					aItems.push(oModel.getProperty("/" + sPath));
 				});
+			},
+
+			onRebindTable: function () {
+				// Component ID: com.serhatmercan.listreport
+				this.byId("com.serhatmercan.listreport::sap.suite.ui.generic.template.ListReport.view.ListReport::MainSet--listReport")
+					.rebindTable(true);
+			},
+
+			onShowErrorMessages: function (oError) {
+				const oResponseText = JSON.parse(oError.responseText);
+				const oMessage = oResponseText.error.message;
+				const sMessage = oMessage ? oMessage.value : oError.message;
+
+				MessageBox.error(sMessage, {
+					details: oResponseText,
+					actions: [MessageBox.Action.CLOSE],
+					onClose: function () {}.bind(this)
+				});
+			},
+
+			onSSBarcode: function (sType, oEvent) {
+				// Component ID: com.serhatmercan.listreport
+				if (!oEvent.getParameter("cancelled")) {
+					const oSmartFilter = this.getView().byId(
+						"com.serhatmercan.listreport::sap.suite.ui.generic.template.ListReport.view.ListReport::MainSet--listReportFilter");
+					let oFilter = {};
+
+					switch (sType) {
+					case "E":
+						oFilter.Equnr = oEvent.getParameter("text");
+						break;
+					case "F":
+						oFilter.Tplnr = oEvent.getParameter("text");
+						break;
+					}
+
+					oSmartFilter.setFilterData(oFilter);
+				}
 			}
 
 		});
