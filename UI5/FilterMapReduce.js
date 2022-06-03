@@ -1,18 +1,18 @@
-let aDoes = [{
-	id: 1,
-	name: "John",
-	surname: "Doe",
-	score: 75
+const aDoes = [{
+	ID: 1,
+	Name: "John",
+	Surname: "Doe",
+	Score: 75
 }, {
-	id: 2,
-	name: "Jane",
-	surname: "Doe",
-	score: 100
+	ID: 2,
+	Name: "Jane",
+	Surname: "Doe",
+	Score: 100
 }, {
-	id: 3,
-	name: "Alex",
-	surname: "Doe",
-	score: 100
+	ID: 3,
+	Name: "Alex",
+	Surname: "Doe",
+	Score: 100
 }];
 
-aDoes.filter(item => item.surname === "Doe").map(item => item.id += 1).reduce((total, id) => total + id, 0); // Return 9
+aDoes.filter(oDoe => oDoe.Surname === "Doe").map(oItem => oItem.ID += 1).reduce((iTotal, iID) => iTotal + iID, 0); // Return 9

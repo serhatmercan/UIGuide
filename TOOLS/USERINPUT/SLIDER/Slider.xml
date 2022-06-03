@@ -1,3 +1,7 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
-	<Slider showAdvancedTooltip="true" value="{model>/Value}"/>
+	<Slider value="{model>/Value}"/>
 </core:FragmentDefinition>
+<!-- SLIDER - ATTRIBUTES -->
+<!--
+showAdvancedTooltip="true" 	
+-->
