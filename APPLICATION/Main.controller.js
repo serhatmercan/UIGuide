@@ -24,7 +24,8 @@ sap.ui.define([
 		/* ================ */
 
 		patternMatched: function (oEvent) {
-			this.onClearModel();				
+			this.onClearModel();
+			this.onFireToShowMessages();
 		}
 
 	});
