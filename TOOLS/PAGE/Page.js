@@ -49,6 +49,12 @@ sap.ui.define([
 
 		patternMatched: function (oEvent) {
 
+		},
+
+		setInitialPage: function () {
+			setTimeout(() => {
+				this.byId("Page").scrollTo(0, 0);
+			}, 250);
 		}
 
 	});
