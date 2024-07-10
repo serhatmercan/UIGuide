@@ -1,7 +1,8 @@
 sap.ui.define([
 	"com/serhatmercan/controller/BaseController",
+	"sap/m/MessageToast",
 	"sap/ui/model/json/JSONModel"
-], function (BaseController, JSONModel) {
+], (BaseController, MessageToast, JSONModel) => {
 	"use strict";
 
 	return BaseController.extend("com.serhatmercan.Controller", {
@@ -10,58 +11,61 @@ sap.ui.define([
 		/* Lifecycle Methods */
 		/* ================= */
 
-		onInit: function () {
+		onInit() {
 			const oModel = new JSONModel({
 				Busy: false,
 				GanttData: []
 			});
 
 			this.setModel(oModel, "model");
+			this.getRouter().getRoute("main").attachPatternMatched(this.patternMatched, this);
 		},
 
 		/* ============== */
 		/* Event Handlers */
 		/* ============== */
 
-		onGCShapePress: function (oEvent) {
+		onGCShapePress(oEvent) {
 			const sPath = oEvent.getParameter("shape").getBindingContext("model").getPath();
 		},
 
-		onGCShapeDrop: function (oEvent) {
+		onGCShapeDrop(oEvent) {
 			const oDraggedShapeDates = oEvent.getParameter("draggedShapeDates");
 			const oViewModel = this.getModel("model");
-			const sShapeId = oEvent.getParameter("lastDraggedShapeUid");
-			const oShapeInfo = Utility.parseUid(sShapeId);
+			const sShapeID = oEvent.getParameter("lastDraggedShapeUid");
+			const oShapeInfo = Utility.parseUid(sShapeID);
 			const sPath = oShapeInfo.shapeDataName;
 			const oNewDateTime = oEvent.getParameter("newDateTime");
-			const oOldTimes = oDraggedShapeDates[sShapeId];
+			const oOldTimes = oDraggedShapeDates[sShapeID];
 			const iTimeDiff = oNewDateTime.getTime() - oOldTimes.time.getTime();
+			const dStartTime = new Date(oOldTimes.time.getTime() + iTimeDiff);
+			const dEndTime = new Date(oOldTimes.endTime.getTime() + iTimeDiff);
 
-			oViewModel.setProperty(sPath + "/StartTime", new Date(oOldTimes.time.getTime() + iTimeDiff));
-			oViewModel.setProperty(sPath + "/EndTime", new Date(oOldTimes.endTime.getTime() + iTimeDiff));
+			oViewModel.setProperty(`${sPath}/StartTime`, dStartTime);
+			oViewModel.setProperty(`${sPath}/EndTime`, dEndTime);
 		},
 
-		onGCShapeResize: function (oEvent) {
+		onGCShapeResize(oEvent) {
 			const oShape = oEvent.getParameter("shape");
-			const aNewTimes = oEvent.getParameter("newTime");
+			const [newStartTime, newEndTime] = oEvent.getParameter("newTime");
 
-			oShape.setTime(aNewTimes[0]);
-			oShape.setEndTime(aNewTimes[1]);
+			oShape.setTime(newStartTime);
+			oShape.setEndTime(newEndTime);
 		},
 
-		onShowDetailGC: function () {
+		onShowDetailGC() {
 			const sUID = this.byId("GCTable").getSelectedShapeUid();
 
-			if (sUID.length === 0) {
+			if (!sUID.length) {
 				MessageToast.show(this.getText("checkColumn"));
 				return;
 			}
 
 			const sPath = Utility.parseUid(sUID).shapeDataName;
 
-			this.openDialog("DialogChartDetail", "serhatmercan.ChartDetail").then((oDialog) => {
+			this.openDialog("DialogChartDetail", "serhatmercan.ChartDetail").then(oDialog => {
 				oDialog.bindElement({
-					path: "model>" + sPath
+					path: `model>${sPath}`
 				});
 			});
 		},
@@ -70,43 +74,31 @@ sap.ui.define([
 		/* Internal Methods */
 		/* ================ */
 
-		setGanttChartData: function () {
+		setGanttChartData() {
 			const oViewModel = this.getModel("model");
-			const aHeader = oData.to_Top.results;
-			const aDetail = oData.to_Detail.results;
+			const aHeader = oData?.to_Top?.results;
+			const aDetail = oData?.to_Detail?.results;
+			const aGanttHeader = [...new Set(aHeader.map(({ Manufacturer, ManufacturerDesc, BandNo, Msgty }) => ({
+				Manufacturer, ManufacturerDesc, BandNo, Msgty
+			})))];
 			const oGanttData = {
-				Children: []
-			};
+				Children: aGanttHeader.map(oHeader => {
+					const aFilteredData = aHeader.filter(oItem => oItem.Manufacturer === oHeader.Manufacturer && oItem.BandNo === oHeader.BandNo);
+					const aDuplicateTimes = [...new Set(aFilteredData.map(({ StartTime, EndTime }) => ({
+						StartTime, EndTime
+					})))];
 
-			const aGanttHeader = aHeader.map(item => {
-				return {
-					Manufacturer: item.Manufacturer,
-					ManufacturerDesc: item.ManufacturerDesc,
-					BandNo: item.BandNo,
-					Msgty: item.Msgty
-				};
-			}).filter((v, i, a) => a.findIndex(t => (t.Manufacturer === v.Manufacturer && t.BandNo === v.BandNo)) === i);
-
-			aGanttHeader.forEach(oHeader => {
-				let aFilteredData = aHeader.filter(oItem => oItem.Manufacturer === oHeader.Manufacturer && oItem.BandNo === oHeader.BandNo);
-				let aDuplicateTime = aFilteredData.map(item => {
-					return {
-						StartTime: item.StartTime,
-						EndTime: item.EndTime
+					const oProduction = {
+						Manufacturer: oHeader.Manufacturer,
+						ManufacturerDesc: oHeader.ManufacturerDesc,
+						BandNo: oHeader.BandNo,
+						Msgty: aFilteredData.some(oItem => oItem.Msgty === "E") ? "E" : "",
+						Children: [],
+						SubTask: []
 					};
-				}).filter((v, i, a) => a.findIndex(t => (t.StartTime === v.StartTime && t.EndTime === v.EndTime)) === i);
-				let oProduction = {
-					Manufacturer: oHeader.Manufacturer,
-					ManufacturerDesc: oHeader.ManufacturerDesc,
-					BandNo: oHeader.BandNo,
-					Msgty: aFilteredData.some(oItem => oItem.Msgty === "E") ? "E" : "",
-					Children: [],
-					SubTask: []
-				};
 
-				if (aFilteredData.length === aDuplicateTime.length) {
 					aFilteredData.forEach(oFilteredData => {
-						oProduction.SubTask.push({
+						const oSubTask = {
 							StartTime: oFilteredData.StartTime,
 							EndTime: oFilteredData.EndTime,
 							PlanNo: oFilteredData.PlanNo,
@@ -120,41 +112,21 @@ sap.ui.define([
 							Display: oFilteredData.Display,
 							Customer: oFilteredData.Customer,
 							CustomerName: oFilteredData.CustomerName,
-							Detail: aDetail.filter(oDetail => oDetail.BandNo === oFilteredData.BandNo && oDetail.Manufacturer === oFilteredData.Manufacturer &&
-								oDetail.PlanNo === oFilteredData.PlanNo)
-						});
+							Detail: aDetail.filter(oDetail => oDetail.BandNo === oFilteredData.BandNo && oDetail.Manufacturer === oFilteredData.Manufacturer && oDetail.PlanNo === oFilteredData.PlanNo)
+						};
+
+						if (aFilteredData.length === aDuplicateTimes.length) {
+							oProduction.SubTask.push(oSubTask);
+						} else {
+							oProduction.Children.push({ ...oSubTask, SubTask: [oSubTask] });
+						}
 					});
-					oGanttData.Children.push(oProduction);
-				} else {
-					aFilteredData.forEach(oFilteredData => {
-						oProduction.Children.push({
-							PlanNo: oFilteredData.PlanNo,
-							Msgty: oFilteredData.Msgty,
-							SubTask: [{
-								StartTime: oFilteredData.StartTime,
-								EndTime: oFilteredData.EndTime,
-								PlanNo: oFilteredData.PlanNo,
-								MainOrder: oFilteredData.MainOrder,
-								Model: oFilteredData.Model,
-								ModelName: oFilteredData.ModelName,
-								Variant: oFilteredData.Variant,
-								Msgty: oFilteredData.Msgty,
-								Explanation: oFilteredData.Explanation,
-								ReservationNo: oFilteredData.ReservationNo,
-								Display: oFilteredData.Display,
-								Customer: oFilteredData.Customer,
-								CustomerName: oFilteredData.CustomerName,
-								Detail: aDetail.filter(oDetail => oDetail.BandNo === oFilteredData.BandNo && oDetail.Manufacturer === oFilteredData.Manufacturer &&
-									oDetail.PlanNo === oFilteredData.PlanNo)
-							}]
-						});
-					});
-					oGanttData.Children.push(oProduction);
-				}
-			});
+
+					return oProduction;
+				})
+			};
 
 			oViewModel.setProperty("/GanttData", oGanttData);
-
 			this.byId("GCTable").setWidth("auto");
 		}
 
