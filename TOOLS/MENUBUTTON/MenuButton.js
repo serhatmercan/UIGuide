@@ -6,6 +6,10 @@ sap.ui.define([
 
 	return BaseController.extend("com.serhatmercan.Controller", {
 
+		/* ================= */
+		/* Lifecycle Methods */
+		/* ================= */
+
 		onInit() {
 			const oViewModel = new JSONModel({
 				Busy: false,
@@ -17,7 +21,17 @@ sap.ui.define([
 			this.setModel(oViewModel, "model");
 		},
 
+		/* ============== */
+		/* Event Handlers */
+		/* ============== */
+
+		onItemSelected(oEvent) { },
+
 		onShowMI(sType, oEvent) { }
+
+		/* ================ */
+		/* Internal Methods */
+		/* ================ */
 
 	});
 });
