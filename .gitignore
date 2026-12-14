@@ -15,4 +15,11 @@ dist/
 Thumbs.db
 
 # Local tool settings
-.claude/settings.local.json
+.claude/
+
+# AI session logs and reports live outside the repository
+.ai-log/
+reports/
+
+# Editor workspace files name local systems, clients and users
+*.code-workspace
