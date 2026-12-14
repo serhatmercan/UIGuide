@@ -11,8 +11,9 @@ Core.getConfiguration().setLanguage("TR"); // => "EN"
 sap.ushell.Container.attachLogoutEvent(() => { localStorage.clear() });
 
 // Country Code From API
+// 🔐 An IP geolocation call sends the user's IP address to a third party: use one only with consent and a privacy review. The endpoint is a placeholder.
 try {
-    const oLocation = await $.getJSON('https://geolocation-db.com/json/');
+    const oLocation = await $.getJSON('https://geolocation.example.com/json/');
     const sCountryCode = oLocation.country_code; // "TR"
 } catch (oError) {
     console.error('Error fetching country code:', oError);
