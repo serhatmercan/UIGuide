@@ -10,7 +10,7 @@
 
 - **[`TOOLS/`](TOOLS/README.md)** — 123 control folders, each classified by control, library, file types and cookbook-vs-app in a single index table.
 - **Fiori Elements** — Analytical List Page (`ANALYTICALLISTPAGE/`), List Report + Object Page extensions (`LISTREPORT/`), Overview Page (`OVERVIEWPAGE/`), and a controller extension (`EXTENSION/`), with their annotation XML.
-- **OData / SAP Gateway** — `TOOLS/TREETABLE - GW/` carries the full stack: the UI5 TreeTable, the ABAP DPC/MPC extension source, and screenshots of the Gateway service definition.
+- **OData / SAP Gateway** — `TOOLS/TREETABLE - GW/` carries the full stack: the UI5 TreeTable and the ABAP DPC/MPC extension source.
 - **Reusable patterns** — `FORMAT/Formatter.js` (formatter library), `BIND/` (data-binding cookbook), `PROMISE/` (async patterns), `CUSTOMCONTROL/` (extending `sap.m.Table`).
 - **Legacy *and* modern UI5 side by side** — deliberately preserved rather than modernized away (see [Legacy vs. modern patterns](#legacy-vs-modern-patterns)).
 - **[`docs/SAPUI5-Development-Rules.md`](docs/SAPUI5-Development-Rules.md)** — the coding standard this repository applies to new and modified code.
@@ -112,11 +112,11 @@ This repo has not had a uniform pass — different areas have gotten different l
 - `FORMAT/` — `86840ff`, `0d9fc63`, `b6ad572`
 - `CSS/`, `MANIFEST/`, `PAGE/` (both `ASSOCIATION/` and `NAVIGATION/`), `PROMISE/` — `c4fae9d`
 - `JSON/`, `UI5/Path.js`, `OVERVIEWPAGE/annotation.xml`
+- `DEPLOYMENT/` — configuration read; no credentials (`.env` is untracked by design and deliberately not read). A client number in `ui5.yaml` was missed in the first review and is now the placeholder `<client>`
 - 21 of the 123 `TOOLS/` folders — `BUTTON`, `CSSGRID`, `DIALOG`, `GRIDLIST`, `GRIDTABLE - UI`, `INPUT`, `LIST`, `LISTSELECTOR`, `MESSAGEPOPOVER`, `MULTIINPUTTOKEN`, `POPOVER`, `RESPONSIVETABLE - M`, `RICHTEXTEDITOR`, `SEMANTICPAGE - F`, `SEMANTICPAGE - M`, `SMARTFILTERBAR`, `SMARTMULTIINPUT`, `SPLITTER`, `TREETABLE - GW`, `TREETABLE - UI`, `VIEWSETTINGSDIALOG` — the earlier fifteen under `4864ade`, `b6ad572`
 
 **Line-by-line reviewed, no defects found**:
 
-- `DEPLOYMENT/` — configuration read and confirmed free of credentials and system identifiers (`.env` is untracked by design and deliberately not read)
 - `TEMPLATE/` — `View.xml` confirmed an intentional fragment scaffold rather than a mis-rooted view
 - `UI5/Message.js`, `UI5/ExpressionBinding.xml`
 
