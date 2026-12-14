@@ -130,7 +130,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | TITLE | Title | sap.m | x | C | |
 | TOGGLEBUTTON | ToggleButton | sap.m | x | C | |
 | TOOLBAR | Toolbar | sap.m (implicit, no wrapper) | x | C | bare snippet, no wrapper |
-| TREETABLE - GW | sap.ui.table.TreeTable (Gateway/OData) | sap.ui.table | x,j,other | A | includes ABAP/ backend snippets + IMAGES/ screenshots; reviewed, xmlns:table declared but t: prefix used — fixed to xmlns:t |
+| TREETABLE - GW | sap.ui.table.TreeTable (Gateway/OData) | sap.ui.table | x,j,other | A | includes ABAP/ backend snippets; reviewed, xmlns:table declared but t: prefix used — fixed to xmlns:t |
 | TREETABLE - UI | sap.ui.table.TreeTable (client-side) | sap.ui.table | x,j,m | A | reviewed; onAddDataToTreeTable binding/array mixup fixed, getParameters->getParameter fixed |
 | VALUEHELPDIALOG | ValueHelpDialog | sap.ui.comp.valuehelpdialog + sap.ui.comp.filterbar | x,j | A | View.xml + ValueHelpDialog.js/xml |
 | VBOX | VBox | sap.m | x | C | |
