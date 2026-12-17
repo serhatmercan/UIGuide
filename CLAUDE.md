@@ -1,6 +1,6 @@
 # CLAUDE.md — UIGuide
 
-Coding rules: docs/SAPUI5-Development-Rules.md (applies to new and modified code; see "Legacy vs. modern patterns" in README.md).
+Coding rules: docs/UI-Development-Rules.md (applies to new and modified code; see "Legacy vs. modern patterns" in README.md).
 
 ## Purpose and scope
 - Code-first SAPUI5 cookbook spanning several UI5 generations; a reference,
@@ -31,14 +31,14 @@ Coding rules: docs/SAPUI5-Development-Rules.md (applies to new and modified code
   `<!-- CONTROL - ATTRIBUTES -->` / `LAYOUT` / `EXAMPLE` banners, each
   followed by one comment block. Variants take Roman numerals (`DateII`).
 - Banners and commented-out alternatives in XML are content, exempt from
-  the no-comments rule in "XML Control Definition" of the rules document
-  (formal exemption follows in its planned revision).
+  the no-comments rule (UI Rule 5.4).
 - New `TOOLS/` folder: add a row to the TOOLS/README.md index and update
   both READMEs' control counts; new top-level folder: README "Structure".
 
 ## Labels
 - Portfolio labels: `CURRENT / RECOMMENDED`, `CLASSIC BUT STILL RELEVANT`,
-  `LEGACY / HISTORICAL REFERENCE`, `VERSION-DEPENDENT` (no ABAP Cloud label).
+  `LEGACY / HISTORICAL REFERENCE`, `VERSION-DEPENDENT`,
+  `ABAP CLOUD / MODERN CONTEXT` (OData V4, Fiori elements V4, SAP BTP).
 - Lifecycle: ``> **Lifecycle:** `LABEL`. <one or two sentences>``; legacy
   notes name and link the modern equivalent. Version:
   `> ⚠️ **VERSION-DEPENDENT: <feature>.** <text>`, citing the API Reference.
@@ -67,7 +67,8 @@ Coding rules: docs/SAPUI5-Development-Rules.md (applies to new and modified code
   subfolders: ``[`APPLICATION/BaseController.js`](../APPLICATION/BaseController.js)``.
   In-page anchors use the heading text. Code comments name files by
   repo-root path, same-file methods by name, sections by quoted heading.
-- External links: SAP documentation (ui5.sap.com, help.sap.com), sibling guides.
+- External links: SAP documentation (ui5.sap.com, help.sap.com), OpenUI5
+  (github.com/SAP/openui5), sibling guides.
 
 ## Review status
 - "Review status" in README.md is the record; the TOOLS/README.md Notes
