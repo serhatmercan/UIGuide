@@ -13,7 +13,7 @@
 - **OData / SAP Gateway** — `TOOLS/TREETABLE - GW/` carries the full stack: the UI5 TreeTable and the ABAP DPC/MPC extension source.
 - **Reusable patterns** — `FORMAT/Formatter.js` (formatter library), `BIND/` (data-binding cookbook), `PROMISE/` (async patterns), `CUSTOMCONTROL/` (extending `sap.m.Table`).
 - **Legacy *and* modern UI5 side by side** — deliberately preserved rather than modernized away (see [Legacy vs. modern patterns](#legacy-vs-modern-patterns)).
-- **[`docs/SAPUI5-Development-Rules.md`](docs/SAPUI5-Development-Rules.md)** — the coding standard this repository applies to new and modified code.
+- **[`docs/UI-Development-Rules.md`](docs/UI-Development-Rules.md)** — the coding standard this repository applies to new and modified code.
 
 ## How to use this repository
 
@@ -62,7 +62,7 @@ This repo spans multiple SAPUI5 generations on purpose. Legacy APIs (`sap.ui.get
 | `PROMISE/` | `Promise`/async patterns reference. |
 | `TEMPLATE/` | Minimal controller+view scaffold used as a starting point for new examples. |
 | `UI5/` | Misc. core UI5 references: expression binding, `sap.m.MessageBox`-adjacent `Message.js`, `Path.js`, `Shell.js`, plus `BindingDiagnostics.js`, a DevTools console snippet that inventories OData list bindings. |
-| `docs/` | [`SAPUI5-Development-Rules.md`](docs/SAPUI5-Development-Rules.md) — the coding-standard rules this repo's *new* code follows (not retroactive — see below). |
+| `docs/` | [`UI-Development-Rules.md`](docs/UI-Development-Rules.md) — the coding-standard rules this repo's *new* code follows (not retroactive — see below). |
 
 ### TOOLS folder-naming suffixes
 
@@ -85,7 +85,7 @@ namespace being uniform — each folder is self-contained — so substitute your
 
 ## Legacy vs. modern patterns
 
-`docs/SAPUI5-Development-Rules.md` states the rules for **new and modified** code. It is explicitly not retroactive: existing examples that predate a rule (e.g. `sap.ui.getCore()` lookups, classical `extend()` syntax) are kept as historical reference and labeled with a comment pointing at the modern equivalent elsewhere in the repo, rather than being rewritten to match current style. If you're looking for "the current recommended way," follow the comment pointers or the non-legacy-labeled examples.
+`docs/UI-Development-Rules.md` states the rules for **new and modified** code. It is explicitly not retroactive: existing examples that predate a rule (e.g. `sap.ui.getCore()` lookups, `sap.ui.controller()` factories) are kept as historical reference and labeled with a comment pointing at the modern equivalent elsewhere in the repo, rather than being rewritten to match current style. If you're looking for "the current recommended way," follow the comment pointers or the non-legacy-labeled examples.
 
 ### SAP BTP Neo routing examples
 
@@ -133,7 +133,7 @@ The last two were inspected for those specific findings, not read line by line. 
 
 **Added under the current rules, not run against a live system**:
 
-- `UI5/BindingDiagnostics.js` — written to `docs/SAPUI5-Development-Rules.md` and read in full, but never executed in a running UI5 application
+- `UI5/BindingDiagnostics.js` — written to `docs/UI-Development-Rules.md` and read in full, but never executed in a running UI5 application
 
 **Classified/scanned only — not line-by-line reviewed**:
 
