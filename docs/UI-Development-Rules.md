@@ -1,6 +1,6 @@
 # UI Development Rules
 
-> 📝 **Status:** Sections 0–6 written and verified; sections 7–20 to be written.
+> 📝 **Status:** Sections 0–13 written and verified; sections 14–20 to be written.
 
 ## 0 Purpose and Status
 
@@ -553,7 +553,7 @@ SAP recommends [XML views for all new development](https://ui5.sap.com/#/topic/e
 ```xml
 <!-- ✅ -->
 <List items="{/OrderSet}">
-	<StandardListItem title="{OrderId}" description="{CustomerName}" />
+	<StandardListItem description="{CustomerName}" title="{OrderId}" />
 </List>
 ```
 
@@ -575,7 +575,7 @@ A prefix without an `xmlns` declaration, or a second root element, makes the XML
 	xmlns:core="sap.ui.core"
 	xmlns:form="sap.ui.layout.form">
 	<form:SimpleForm editable="true">
-		<Label text="{i18n>quantity}" labelFor="Quantity" />
+		<Label labelFor="Quantity" text="{i18n>quantity}" />
 		<Input id="Quantity" value="{model>/Quantity}" />
 	</form:SimpleForm>
 </core:FragmentDefinition>
@@ -843,31 +843,1124 @@ This is a team rule.
 
 ## 7 OData V2
 
-(to be written)
+> **Lifecycle:** `CLASSIC BUT STILL RELEVANT`. V2 is the model for existing services and for services built with SEGW. A new service uses OData V4 (1.5, section 8).
+
+### 7.1 Bind lists and objects; call `read` only when no binding fits
+
+A binding requests the data, pages through long lists and refreshes after a change. It also puts changed values into the next submit. Code around `read` has to do all of this itself.
+
+```xml
+<!-- ✅ -->
+<Table
+	id="Orders"
+	items="{/OrderSet}"
+	growing="true">
+	<!-- columns and items -->
+</Table>
+```
+
+```js
+// ❌ Reads the list and copies it into a JSONModel
+async loadOrders() {
+	const oData = await this.onRead("/OrderSet", this.getModel());
+
+	this.getModel("model").setProperty("/Orders", oData.results);
+}
+```
+
+For a single object, bind the view with `bindElement` (7.3). `read` is right when the value is not shown, such as a check before a save.
+
+[`BIND/Bind.js`](../BIND/Bind.js) shows the binding calls, and [`APPLICATION/CRUD.js`](../APPLICATION/CRUD.js) shows the direct calls.
+
+This is a team rule.
+
+### 7.2 Build entity paths with `createKey`, never by joining strings
+
+[`createKey`](https://ui5.sap.com/#/api/sap.ui.model.odata.v2.ODataModel) builds the path from the set and the key values. It takes the types of the keys from the metadata, so quotes, encoding and the format of dates and GUIDs are right. A joined string breaks as soon as a value contains a quote or a slash, and it lets user input change the request.
+
+```js
+// ✅
+const sPath = oModel.createKey("/OrderItemSet", {
+	OrderID: sOrderId,
+	ItemNo: sItemNo
+});
+
+// ❌
+const sPath = `/OrderItemSet(OrderID='${sOrderId}',ItemNo='${sItemNo}')`;
+```
+
+The metadata must be loaded first (7.3). When the entity is already bound, take the path from its context with `getBindingContext().getPath()` and build nothing.
+
+### 7.3 Wait for `metadataLoaded` before code that needs metadata
+
+Bindings wait for the metadata on their own. Your code does not: `createKey` in the first route handler can run before the metadata is there.
+
+```js
+// ✅
+async onRouteMatched(oEvent) {
+	const { OrderID } = oEvent.getParameter("arguments");
+	const oModel = this.getModel();
+
+	await oModel.metadataLoaded(true);
+	this.getView().bindElement(oModel.createKey("/OrderSet", { OrderID }));
+}
+```
+
+By default, the promise of [`metadataLoaded`](https://ui5.sap.com/#/api/sap.ui.model.odata.v2.ODataModel) never rejects. When the metadata request fails, the code behind it does not run, and nobody learns why. Since 1.79, `metadataLoaded(true)` rejects in this case, so that the app can show the error (section 9).
+
+### 7.4 Wrap model calls in a promise once, and await them with `try`/`catch`
+
+The V2 model works with `success` and `error` callbacks. Wrapped in a promise, calls can run one after the other without nesting. The shared BaseController already holds these wrappers, such as `onRead`, `onCreate` and `onSubmitChanges` in [`APPLICATION/BaseController.js`](../APPLICATION/BaseController.js). Do not write a second set in the app.
+
+```js
+// ✅
+async onApprove() {
+	const oModel = this.getModel();
+	const { OrderID } = this.getView().getBindingContext().getObject();
+
+	try {
+		await this.onCallFunction("/ApproveOrder", "POST", oModel, { OrderID });
+		MessageToast.show(this.getText("orderApproved"));
+	} catch (oError) {
+		this.showError(oError);
+	}
+}
+```
+
+`showError` stands for the one method of the app that shows an error (9.2).
+
+`submitChanges` needs one more check. Its `success` callback reports that the `$batch` request came back, not that every change in it was accepted. In the [OpenUI5 source of 1.148](https://github.com/SAP/openui5/blob/rel-1.148/src/sap.ui.core/src/sap/ui/model/odata/v2/ODataModel.js), a rejected change set arrives there as an entry of `__batchResponses` with a `message`:
+
+```js
+// ✅
+async onSave() {
+	try {
+		const oData = await this.onSubmitChanges(this.getModel());
+		const bFailed = (oData?.__batchResponses ?? []).some(oResponse => oResponse.message);
+
+		if (bFailed) {
+			this.showError();
+			return;
+		}
+		MessageToast.show(this.getText("orderSaved"));
+	} catch (oError) {
+		this.showError(oError);
+	}
+}
+```
+
+[`PROMISE/Promise.js`](../PROMISE/Promise.js) shows how to run several calls in a row or in parallel.
+
+The single set of wrappers is a team rule.
+
+### 7.5 Decide on submit or reset for every pending change, including entries from `createEntry`
+
+With two-way binding, changes are collected in the deferred group `changes` until [`submitChanges` sends them or `resetChanges` drops them](https://ui5.sap.com/#/topic/6c47b2b39db9404582994070ec3d57a2). Forgotten changes go out with the next save, perhaps from another page of the app. UI5 also cannot filter or sort while such changes are pending.
+
+```js
+// ✅
+async onCancel() {
+	const oModel = this.getModel();
+
+	if (oModel.hasPendingChanges(true)) {
+		await oModel.resetChanges(undefined, true, true);
+	}
+	this.onNavBack();
+}
+```
+
+- The third parameter of [`resetChanges`](https://ui5.sap.com/#/api/sap.ui.model.odata.v2.ODataModel) (since 1.95) deletes entries made with `createEntry`. Without it, they stay in the model.
+- The second parameter of `resetChanges`, and the first one of `hasPendingChanges`, include deferred `create`, `update` and `remove` calls.
+- A created entry whose request failed is sent again with the next `submitChanges`. Correct it or reset it.
+- To drop only the changes of one entity, pass its path in an array as the first parameter.
+
+Ask the user before entered data is lost (9.5).
+
+### 7.6 Keep `$batch` on, and put changes that belong together in one change set
+
+The V2 model [sends its requests in `$batch` by default](https://ui5.sap.com/#/topic/6c47b2b39db9404582994070ec3d57a2). Switching it off with `useBatch: false` costs one round trip per request, and changes can no longer be saved together.
+
+`$batch` alone does not make a save all-or-nothing. By default, every change gets a change set of its own, so one can be saved while the next one fails. Changes that belong together need the same change set:
+
+```js
+// ✅ All bound changes of one submit form one change set
+oModel.setChangeGroups({
+	"*": { groupId: "changes", changeSetId: "order", single: false }
+});
+
+// ✅ The same for direct calls
+oModel.setDeferredGroups([...oModel.getDeferredGroups(), "approval"]);
+oModel.update(sOrderPath, oOrder, { groupId: "approval", changeSetId: "order" });
+oModel.update(sItemPath, oItem, { groupId: "approval", changeSetId: "order" });
+oModel.submitChanges({ groupId: "approval" });
+
+// ❌ Replaces the list, so that the group "changes" is no longer deferred
+oModel.setDeferredGroups(["approval"]);
+```
+
+The service has to support this. See [GWGuide Rule 6.2](https://github.com/serhatmercan/GWGuide/blob/master/docs/Gateway-Development-Rules.md#62-handle-several-operations-of-a-changeset-through-the-changeset-methods) for several operations in one change set and [GWGuide Rule 9.1](https://github.com/serhatmercan/GWGuide/blob/master/docs/Gateway-Development-Rules.md#91-write-every-modifying-method-so-that-it-can-run-as-one-operation-of-a-changeset) for the methods behind them.
+
+Use `useBatch: false` only for a service that does not support `$batch`, and say so in a comment.
+
+### 7.7 Send clean payloads: no `__metadata`, values in the format of their Edm type
+
+An object read from the model contains `__metadata` and the navigation properties. [Remove `__metadata` from a copy](https://ui5.sap.com/#/topic/6c47b2b39db9404582994070ec3d57a2) before you send it as a new entity. It is clearer to name the fields that are sent:
+
+```js
+// ✅
+const oSource = this.getView().getBindingContext().getObject();
+const oOrder = {
+	CustomerID: oSource.CustomerID,
+	NetAmount: oSource.NetAmount,
+	CurrencyCode: oSource.CurrencyCode
+};
+
+// ❌ Sends whatever the model returned
+const oOrder = this.getView().getBindingContext().getObject();
+```
+
+The V2 model keeps each Edm type in a fixed JavaScript type. Send the value in the same one:
+
+| Edm type | Value in the payload |
+|---|---|
+| [`Edm.Decimal`](https://ui5.sap.com/#/api/sap.ui.model.odata.type.Decimal), [`Edm.Int64`](https://ui5.sap.com/#/api/sap.ui.model.odata.type.Int64) | string, such as `"12.50"` |
+| [`Edm.DateTime`](https://ui5.sap.com/#/api/sap.ui.model.odata.type.DateTime) for a date without time | `Date` at midnight UTC |
+| [`Edm.DateTimeOffset`](https://ui5.sap.com/#/api/sap.ui.model.odata.type.DateTimeOffset) | `Date` |
+| [`Edm.Time`](https://ui5.sap.com/#/api/sap.ui.model.odata.type.Time) | `{ ms: 41635000, __edmType: "Edm.Time" }` |
+
+A field bound with the matching type from `sap.ui.model.odata.type` (6.5) already has the right value. Convert by hand only what does not come from such a field. A date built at local midnight can arrive in the backend as the day before.
+
+---
 
 ## 8 OData V4
 
-(to be written)
+> **Lifecycle:** `ABAP CLOUD / MODERN CONTEXT`. These rules apply to apps on an OData V4 service. UIGuide has no V4 example yet, so the rules link to SAP's documentation instead of a chapter.
+
+### 8.1 Work through bindings and contexts; do not rebuild the V2 CRUD helpers
+
+The V4 model has no `read`, `create`, `update` or `remove`. [Controller code works with bindings and contexts too](https://ui5.sap.com/#/topic/17b30ac2d5474078be31e695e97450cc). Helpers such as `onRead` and `onCreate` (7.4) therefore have no V4 counterpart. A wrapper that sends its own requests would bypass the model, its data and its messages.
+
+```js
+// ✅ Value of the bound order
+const sStatus = await this.getView().getBindingContext().requestProperty("Status");
+
+// ✅ Data that is not on the screen
+const oListBinding = this.getModel().bindList("/Orders", undefined, undefined, [
+	new Filter("Status", FilterOperator.EQ, "A")
+]);
+const aContexts = await oListBinding.requestContexts(0, 10);
+
+// ❌ Not available in the V4 model
+this.getModel().read("/Orders", { success: fnResolve });
+```
+
+If you come from V2, read the [changes compared to the V2 model](https://ui5.sap.com/#/topic/abd4d7c7548d4c29ab8364d3904a6d74) first.
+
+### 8.2 Let the model derive `$select` and `$expand` from the bindings
+
+With [`autoExpandSelect`](https://ui5.sap.com/#/topic/10ca58b701414f7f93cd97156f898f80), the model reads the binding paths of the controls and requests exactly these properties. A list written by hand soon asks for too much or too little. The setting is off unless you switch it on:
+
+```json
+"models": {
+	"": {
+		"dataSource": "mainService",
+		"settings": {
+			"autoExpandSelect": true,
+			"operationMode": "Server"
+		}
+	}
+}
+```
+
+Name a property in `$select` only when code needs it and no control shows it. Key properties are requested anyway:
+
+```xml
+<!-- ✅ The controller reads Status, but no column shows it -->
+<Table
+	id="Orders"
+	items="{ path: '/Orders', parameters: { $select: 'Status' } }">
+	<!-- columns and items -->
+</Table>
+```
+
+### 8.3 Create, change and delete through the list binding and the context
+
+The [list binding creates](https://ui5.sap.com/#/topic/c9723f8265f644af91c0ed941e114d46), two-way binding or the context changes, and the [context deletes](https://ui5.sap.com/#/topic/2613ebc835764abd9aefd2e6fa8b7392). The screen follows at once, without a refresh.
+
+```js
+// ✅ The new row appears in the table
+onAddItem() {
+	this.byId("Items").getBinding("items").create({ Quantity: 1 });
+}
+
+// ✅
+async onDeleteItem(oEvent) {
+	const oContext = oEvent.getParameter("listItem").getBindingContext();
+
+	try {
+		await oContext.delete();
+		MessageToast.show(this.getText("itemDeleted"));
+	} catch (oError) {
+		if (!oError.canceled) {
+			this.showError(oError);
+		}
+	}
+}
+```
+
+- A failed deletion puts the row back and rejects the promise.
+- A failed creation behaves differently: the entry stays, the error goes to the message model, and the promise of `created()` is not rejected. Do not wait for `created()` to find an error.
+- `created()` is rejected when the new entry is deleted or reset before it was saved.
+
+### 8.4 Call actions and functions through operation bindings
+
+An [operation binding](https://ui5.sap.com/#/topic/b54f7895b7594c61a83fa7257fa9d13f) has a path that ends with `(...)`. It waits until the code starts it. A bound action also gets the context of its entity:
+
+```js
+// ✅ Bound action
+async onApprove() {
+	const oContext = this.getView().getBindingContext();
+	const oOperation = this.getModel().bindContext("com.serhatmercan.Approve(...)", oContext);
+
+	oOperation.setParameter("Comment", this.getModel("model").getProperty("/Comment"));
+	try {
+		await oOperation.invoke();
+		MessageToast.show(this.getText("orderApproved"));
+	} catch (oError) {
+		this.showError(oError);
+	}
+}
+```
+
+The promise of `invoke` does not deliver the result of the operation. Bind controls to the operation binding to show it.
+
+> ⚠️ **VERSION-DEPENDENT: `invoke`.** Available since 1.123. Earlier versions call the same method `execute`, which is [deprecated since 1.123](https://ui5.sap.com/#/api/sap.ui.model.odata.v4.ODataContextBinding).
+
+### 8.5 Control with update groups when changes are sent
+
+By default, the V4 model uses the group `$auto` and sends each change on its own accord before the next rendering. An editable page with Save and Cancel needs [an update group of its own](https://ui5.sap.com/#/topic/74142a38e3d4467c8d6a70b28764048f) that waits for the code:
+
+```xml
+<!-- ✅ -->
+<Table
+	id="Items"
+	items="{ path: 'Items', parameters: { $$updateGroupId: 'orderChanges' } }">
+	<!-- columns and items -->
+</Table>
+```
+
+```js
+// ✅
+async onSave() {
+	const oModel = this.getModel();
+
+	try {
+		await oModel.submitBatch("orderChanges");
+		if (oModel.hasPendingChanges("orderChanges")) {
+			this.showError();
+			return;
+		}
+		MessageToast.show(this.getText("orderSaved"));
+	} catch (oError) {
+		this.showError(oError);
+	}
+}
+
+// ✅
+onCancel() {
+	this.getModel().resetChanges("orderChanges");
+}
+```
+
+- `submitBatch` is rejected only when the whole request fails. A single rejected change is still pending afterwards, and its message is in the message model.
+- Changes of different `submitBatch` calls are in different change sets. Send what belongs together with one call.
+- SAP recommends the submit modes `API` and `Auto` for production, not `Direct`.
+
+---
 
 ## 9 Messages, Errors and Confirmation
 
-(to be written)
+### 9.1 Never swallow an error: no empty `catch`
+
+With an empty `catch`, the user sees nothing and believes the data is saved. A `catch` that holds only the comment `// Handle Error` is empty too. In the chapters, that comment marks the place for your code. It does not belong in an app.
+
+```js
+// ✅
+try {
+	await this.onUpdate(sPath, oOrder, oModel);
+	MessageToast.show(this.getText("orderSaved"));
+} catch (oError) {
+	this.showError(oError);
+}
+
+// ❌
+try {
+	await this.onUpdate(sPath, oOrder, oModel);
+} catch (oError) {
+	// Handle Error
+}
+```
+
+- Show the error, or pass it on with `throw`. Do not do both, or the user sees it twice.
+- A promise that nobody awaits loses its error as well. Await it, or end it with `.catch()`.
+- When an error may be ignored, such as a cancelled request, check for exactly that case and say why in a comment.
+
+This is a team rule.
+
+### 9.2 Show the backend message first, and an i18n text when there is none
+
+The backend knows why it rejected the change. "An error occurred" does not help the user. Use your own text only when the response has none, for example after a lost connection.
+
+The V2 model [parses the error response and puts its messages into the message model](https://ui5.sap.com/#/topic/81c735e69d354de98b0bd139e4bd4e10), and the V4 model [does the same](https://ui5.sap.com/#/topic/fbe1cb5613cf4a40a841750bf813238e). Take the text from there instead of parsing the response again:
+
+```js
+// ✅ The one method of the app that shows an error
+showError(oError) {
+	const oMessage = Messaging.getMessageModel().getData()
+		.filter(oEntry => oEntry.getType() === MessageType.Error)
+		.pop();
+
+	Log.error("Request failed", oError?.statusCode);
+	MessageBox.error(oMessage?.getMessage() || this.getText("errorOccurred"));
+}
+
+// ❌ Shows the raw response
+showError(oError) {
+	MessageBox.error(oError.responseText);
+}
+```
+
+- Call `Messaging.removeAllMessages()` before the request. Otherwise an old text can appear for a new error.
+- A raw response confuses the user and can reveal details of the system (13.7).
+- Tell the user [what to do next](https://ui5.sap.com/#/topic/f5df293b96dc41699b8b357e9bcf7ed6), not only what failed.
+
+A useful text arrives only when the service sends one: [GWGuide Rule 5.2](https://github.com/serhatmercan/GWGuide/blob/master/docs/Gateway-Development-Rules.md#52-fill-the-message-container-before-raising-and-pass-it-to-the-exception).
+
+The single method is a team rule.
+
+### 9.3 Collect messages in the central message model and show them in a message popover
+
+UI5 has [one central message model](https://ui5.sap.com/#/topic/62b1481d3e084cb49dd30956d183c6a0). Failed input checks and messages of the OData models arrive there without code of your own. A message list that the app keeps itself misses them.
+
+```xml
+<!-- ✅ Button in the footer -->
+<Button
+	text="{= ${message>/}.length }"
+	icon="sap-icon://message-popup"
+	tooltip="{i18n>showMessages}"
+	visible="{= ${message>/}.length > 0 }"
+	press=".onShowMessages" />
+
+<!-- ✅ Fragment that onShowMessages opens -->
+<MessagePopover items="{message>/}">
+	<MessageItem
+		description="{message>description}"
+		title="{message>message}"
+		type="{message>type}" />
+</MessagePopover>
+```
+
+```js
+// ✅ Component.js
+this.setModel(Messaging.getMessageModel(), "message");
+
+// ✅ A message of the app itself
+Messaging.addMessages(new Message({
+	message: this.getText("quantityMissing"),
+	type: MessageType.Error,
+	target: "/Quantity",
+	processor: this.getModel("model")
+}));
+```
+
+- `sap/ui/core/Messaging` is available since 1.118. Older versions use `sap.ui.getCore().getMessageManager()`.
+- `MessageItem` replaces `MessagePopoverItem`, which is [deprecated since 1.46](https://ui5.sap.com/#/api/sap.m.MessagePopoverItem).
+- The app itself has to remove [persistent messages and messages it added](https://ui5.sap.com/#/topic/62b1481d3e084cb49dd30956d183c6a0).
+
+[`APPLICATION/BaseController.js`](../APPLICATION/BaseController.js) opens such a popover in `onShowMessages`.
+
+### 9.4 Choose the message control by weight: toast, strip, popover, box
+
+The more a message needs the user, the more it may interrupt. SAP describes the controls under [Message Handling](https://ui5.sap.com/#/topic/f5df293b96dc41699b8b357e9bcf7ed6):
+
+| Situation | Control | Chapter |
+|---|---|---|
+| Success, nothing to do | `MessageToast` | [`TOOLS/MESSAGETOAST/MessageToast.js`](../TOOLS/MESSAGETOAST/MessageToast.js) |
+| State of the page or of one area | `MessageStrip` | [`TOOLS/MESSAGESTRIP/MessageStrip.xml`](../TOOLS/MESSAGESTRIP/MessageStrip.xml) |
+| Error in one field | `valueState` and `valueStateText` of the field | 6.5 |
+| Several messages at once | `MessagePopover` | [`TOOLS/MESSAGEPOPOVER/Controller.js`](../TOOLS/MESSAGEPOPOVER/Controller.js) |
+| The user must react before going on | `MessageBox` | [`TOOLS/MESSAGEBOX/MessageBox.js`](../TOOLS/MESSAGEBOX/MessageBox.js) |
+
+Do not use a toast for an error. It disappears after a few seconds, and the user may not have read it.
+
+The assignment in the table is a team rule.
+
+### 9.5 Ask for confirmation before an action that destroys data or cannot be undone
+
+A question before every save trains users to press OK without reading. Then it protects nothing when it matters. Ask before a deletion, before a final step such as a posting, and before entered data is dropped. Do not ask before a normal save.
+
+```js
+// ✅
+onDeleteOrder() {
+	const sDelete = this.getText("delete");
+
+	MessageBox.warning(this.getText("confirmDeleteOrder"), {
+		actions: [sDelete, MessageBox.Action.CANCEL],
+		emphasizedAction: sDelete,
+		onClose: sAction => {
+			if (sAction === sDelete) {
+				this.deleteOrder();
+			}
+		}
+	});
+}
+
+// ❌ A question before a normal save
+onSave() {
+	MessageBox.confirm(this.getText("confirmSave"), {
+		onClose: () => this.saveOrder()
+	});
+}
+```
+
+- Name the action on the button: "Delete", not "OK" or "Yes".
+- Say what is affected: "Delete order 4711?", not "Are you sure?".
+- Check the action in `onClose`. It is also called when the user cancels, so the ❌ example saves in both cases.
+
+This is a team rule.
+
+### 9.6 Show busy state on the control that waits, in one way per app
+
+A [busy control](https://ui5.sap.com/#/topic/0dd211065c714c0d8a35cecb5fea8557) blocks only itself, and the user can go on working elsewhere. The global `BusyIndicator` blocks the whole page, even for a request that concerns one table.
+
+```js
+// ✅
+async onRefreshStock() {
+	const oPanel = this.byId("Stock");
+
+	oPanel.setBusy(true);
+	try {
+		await this.loadStock();
+	} catch (oError) {
+		this.showError(oError);
+	} finally {
+		oPanel.setBusy(false);
+	}
+}
+```
+
+- End the busy state in `finally`. Otherwise one error blocks the control for good.
+- [`sap.m.Table` and `sap.m.List`](https://ui5.sap.com/#/api/sap.m.ListBase) show it on their own while their binding loads. [`sap.ui.table.Table`](https://ui5.sap.com/#/api/sap.ui.table.Table) does so with `enableBusyIndicator="true"`.
+- While the whole page is saved, set the page busy. This also prevents a second click on Save.
+- The indicator appears after one second by default. Keep this delay, or short requests make the screen flicker.
+
+A project can decide to use the global indicator for all requests. That decision belongs in its profile (section 20). [`TOOLS/BUSYINDICATOR/BusyIndicator.js`](../TOOLS/BUSYINDICATOR/BusyIndicator.js) shows the call.
+
+This is a team rule.
+
+---
 
 ## 10 Texts and Formatting
 
-(to be written)
+### 10.1 Take every visible text from i18n
+
+A text in the XML or in the code cannot be translated. This covers labels, titles, tooltips, placeholders, messages, `alt` texts and texts for screen readers.
+
+```xml
+<!-- ✅ -->
+<Button
+	text="{i18n>save}"
+	press=".onSave" />
+
+<!-- ❌ -->
+<Button
+	text="Save"
+	press=".onSave" />
+```
+
+```js
+// ✅
+MessageToast.show(this.getText("orderSaved"));
+
+// ❌
+MessageToast.show("Order saved!");
+```
+
+Field labels can come from the service (10.2). Log texts are for developers and stay in the code.
+
+This is a team rule.
+
+### 10.2 Take field labels from the service metadata first
+
+The label of a field belongs to the field, not to one app. When it comes from the service, every app shows the same word, and it is translated once. Smart controls and Fiori elements use it on their own. In a freestyle view on a V2 service, [bind the label to the metadata](https://ui5.sap.com/#/topic/f5aa4bb75c20445194494b264d3b3cd2):
+
+```xml
+<!-- ✅ -->
+<Label
+	labelFor="NetAmount"
+	text="{/#Order/NetAmount/@sap:label}" />
+```
+
+`Order` is the entity type here, not the entity set.
+
+When a label is wrong or missing, correct it in the service: in CDS as in [CDSGuide Rule 3.2](https://github.com/serhatmercan/CDSGuide/blob/master/docs/CDS-Development-Rules.md#32-give-every-entity-an-endusertextlabel), in SEGW as in [GWGuide Rule 3.2](https://github.com/serhatmercan/GWGuide/blob/master/docs/Gateway-Development-Rules.md#32-add-annotations-in-define-after-the-call-to-super). Use an i18n text for what the service does not know: titles, buttons, and labels with a special meaning on this page.
+
+This is a team rule.
+
+### 10.3 Write sorted English keys with a text-type comment, and keep the default file in English
+
+The line above a text tells the translator what kind of text it is and how long it may be. SAP calls this [text classification](https://ui5.sap.com/#/topic/582ce93d326540f59d149031a44d5fb0). The text type is mandatory; the maximum length and a note are optional.
+
+```properties
+#XBUT,30: Button that deletes the order
+delete=Delete
+
+#XFLD,40: Label of the delivery date
+deliveryDate=Delivery Date
+
+#XMSG: Toast after saving, {0} is the order number
+orderSaved=Order {0} saved.
+
+#XTIT,25: Title of the item table
+titleItems=Items
+```
+
+| Type | Use |
+|---|---|
+| `XBUT` | button |
+| `XCOL` | column header |
+| `XFLD` | label |
+| `XTIT` | table title |
+| `XTOL` | tooltip |
+| `XMSG`, `YMSG` | message, up to 120 characters and longer |
+| `XACT` | text for screen readers |
+| `YDES` | description of more than 120 characters |
+| `NOTR` | not to be translated |
+
+- `i18n.properties` without a language suffix is the [default version](https://ui5.sap.com/#/topic/91f385926f4d1014b6dd926db0e91070), which UI5 uses when a language is missing. Keep it in English, and put every other language in its own file, such as `i18n_de.properties`.
+- Leave room for the translation. For a text of 8 to 30 characters, SAP's page recommends three times its length.
+- Name the key after its meaning (`deliveryDate`), not after its place (`label3`).
+- Sort the keys alphabetically. Duplicates become visible, and two people seldom change the same line.
+
+[`APPLICATION/i18n.properties`](../APPLICATION/i18n.properties) shows the comments.
+
+The names, the order and the English default file are team rules.
+
+### 10.4 Use placeholders in whole sentences; never join text fragments
+
+Word order differs between languages. A sentence put together from pieces cannot be translated correctly. Write the whole sentence once and leave gaps for the values. [`getText`](https://ui5.sap.com/#/api/module:sap/base/i18n/ResourceBundle) fills them from an array.
+
+```js
+// ✅ itemsDeleted={0} of {1} items deleted.
+const oBundle = this.getModel("i18n").getResourceBundle();
+const sText = oBundle.getText("itemsDeleted", [iDeleted, iTotal]);
+
+// ❌
+const sText = iDeleted + " " + this.getText("of") + " " + iTotal + " " + this.getText("itemsDeleted");
+```
+
+In XML, [`formatMessage`](https://ui5.sap.com/#/api/module:sap/base/strings/formatMessage) does the same:
+
+```xml
+<!-- ✅ titleOrder=Order {0} -->
+<Title
+	core:require="{ formatMessage: 'sap/base/strings/formatMessage' }"
+	text="{
+		parts: ['i18n>titleOrder', 'OrderID'],
+		formatter: 'formatMessage'
+	}" />
+```
+
+- Singular and plural need two keys. Do not add an "s" in the code.
+- A single quote has a special meaning in a text with placeholders. Write it twice (`''`) to show one.
+
+### 10.5 Format dates, numbers and amounts with locale-aware types, not by hand
+
+The [formatting types](https://ui5.sap.com/#/topic/91f2eba36f4d1014b6dd926db0e91070) follow the language of the user. A fixed pattern shows `03.04.2026` to a user who reads it as the 4th of March.
+
+```xml
+<!-- ✅ -->
+<Text
+	core:require="{ DateTimeType: 'sap/ui/model/odata/type/DateTime' }"
+	text="{
+		path: 'DeliveryDate',
+		type: 'DateTimeType',
+		formatOptions: { style: 'medium' },
+		constraints: { displayFormat: 'Date' }
+	}" />
+<ObjectNumber
+	core:require="{ CurrencyType: 'sap/ui/model/type/Currency' }"
+	number="{
+		parts: ['NetAmount', 'CurrencyCode'],
+		type: 'CurrencyType',
+		formatOptions: { showMeasure: false }
+	}"
+	unit="{CurrencyCode}" />
+
+<!-- ❌ -->
+<Text
+	core:require="{ DateType: 'sap/ui/model/type/Date' }"
+	text="{
+		path: 'DeliveryDate',
+		type: 'DateType',
+		formatOptions: { pattern: 'dd.MM.yyyy' }
+	}" />
+```
+
+- Set a `style` such as `medium`, or a `format` such as `yMMMd`. Use a fixed `pattern` only for technical formats, such as a date in a file name.
+- Never show an amount without its currency, or a quantity without its unit. The currency also decides the [number of decimals](https://ui5.sap.com/#/topic/e978728a6ef6490c971248948f9101e0). The service has to link the two fields: [CDSGuide Rule 3.5](https://github.com/serhatmercan/CDSGuide/blob/master/docs/CDS-Development-Rules.md#35-link-every-amount-to-its-currency-and-every-quantity-to-its-unit).
+- The example uses `sap.ui.model.type.Currency` as an exception to 6.5, because [`sap.ui.model.odata.type.Currency`](https://ui5.sap.com/#/api/sap.ui.model.odata.type.Currency) needs the currency customizing as a third part and shows nothing without it.
+- A V2 date without a time is in UTC. Bind it with the [constraint `displayFormat: 'Date'`](https://ui5.sap.com/#/topic/6c9e61dc157a40c19460660ece8368bc), or users in some time zones see the day before.
+- In code, create dates with [`UI5Date.getInstance()`](https://ui5.sap.com/#/topic/6c9e61dc157a40c19460660ece8368bc) (since 1.111) instead of `new Date()`. It respects the configured time zone.
+
+[`FORMAT/Formatter.xml`](../FORMAT/Formatter.xml) collects bindings with types. Some of them use global type names or fixed patterns, which new code avoids.
+
+---
 
 ## 11 Layout and Theming
 
-(to be written)
+### 11.1 Choose the page control by floorplan: dynamic page, object page, flexible column layout
+
+The page control decides how header, actions and footer behave on every screen size. Choose it by the task of the page:
+
+| Page | Control | Chapter |
+|---|---|---|
+| List with filters, worklist | [`sap.f.DynamicPage`](https://ui5.sap.com/#/api/sap.f.DynamicPage) | [`TOOLS/DYNAMICPAGE/DynamicPage.xml`](../TOOLS/DYNAMICPAGE/DynamicPage.xml) |
+| The same, with standard actions in fixed places | [`sap.f.semantic.SemanticPage`](https://ui5.sap.com/#/api/sap.f.semantic.SemanticPage) | [`TOOLS/SEMANTICPAGE - F/SemanticPage.xml`](../TOOLS/SEMANTICPAGE%20-%20F/SemanticPage.xml) |
+| One business object with sections | [`sap.uxap.ObjectPageLayout`](https://ui5.sap.com/#/topic/2e61ab6c68a2480eb666c1927a707658) | [`TOOLS/OBJECTPAGELAYOUT/ObjectPageLayout.xml`](../TOOLS/OBJECTPAGELAYOUT/ObjectPageLayout.xml) |
+| List and details side by side | [`sap.f.FlexibleColumnLayout`](https://ui5.sap.com/#/topic/2abdefbe3c184d79b46cbeb0f22d764d) | [`TOOLS/FLEXIBLECOLUMNLAYOUT/Main.view.xml`](../TOOLS/FLEXIBLECOLUMNLAYOUT/Main.view.xml) |
+
+`FlexibleColumnLayout` holds pages and does not replace them. Each column contains a dynamic page or an object page.
+
+Before you build one of these pages yourself, check whether [a floorplan of Fiori elements](https://ui5.sap.com/#/topic/797c3239b2a9491fa137e4998fd76aa7) covers it (1.6).
+
+The assignment in the table is a team rule.
+
+### 11.2 Choose the table by use: `sap.m.Table` for mixed content and phones, `sap.ui.table` for many rows on desktop
+
+SAP compares the two table families under [Tables: Which One Should I Choose?](https://ui5.sap.com/#/topic/148892ff9aea4a18b912829791e38f3e):
+
+| | `sap.m.Table` | `sap.ui.table.Table` |
+|---|---|---|
+| Phone | yes | no |
+| Narrow screen | columns move into the pop-in area | horizontal scrolling |
+| Content of a cell | all controls | a limited set |
+| More than 200 rows | partly: up to 1000 with `growing` | yes |
+| Fixed columns, condensed density | no | yes |
+
+- Start with `sap.m.Table`. Change to `sap.ui.table.Table` when users compare many rows or columns on a desktop.
+- For a hierarchy use `sap.ui.table.TreeTable`, for totals `sap.ui.table.AnalyticalTable`. The V4 model [does not support the `AnalyticalTable`](https://ui5.sap.com/#/topic/5de13cf4dd1f4a3480f7e2eaaee3f5b8).
+- The numbers are recommendations, not limits of the control. Many columns or complex cells lower them.
+
+The chapters are [`TOOLS/RESPONSIVETABLE - M/Responsive.xml`](../TOOLS/RESPONSIVETABLE%20-%20M/Responsive.xml) and [`TOOLS/GRIDTABLE - UI/Grid.xml`](../TOOLS/GRIDTABLE%20-%20UI/Grid.xml).
+
+The starting point is a team rule.
+
+### 11.3 Build responsive screens: no fixed pixel sizes, content density from the component
+
+A width in pixels fits one screen. Use `rem` or percent, and let layout controls arrange the content. In a table, say [which columns may move](https://ui5.sap.com/#/topic/38855e06486f4910bfa6f4485f7c2bac) into the pop-in area:
+
+```xml
+<!-- ✅ -->
+<Column width="12rem">
+	<Text text="{i18n>orderId}" />
+</Column>
+<Column
+	demandPopin="true"
+	minScreenWidth="Tablet">
+	<Text text="{i18n>customer}" />
+</Column>
+
+<!-- ❌ -->
+<Column width="350px">
+	<Text text="{i18n>customer}" />
+</Column>
+```
+
+The [content density](https://ui5.sap.com/#/topic/e54f729da8e3405fae5e4fe8ae7784c1) decides how large the controls are: cozy for touch, compact for the mouse. Determine it in the component and set it once on the root view:
+
+```js
+// ✅ App.controller.js
+onInit() {
+	this.getView().addStyleClass(this.getOwnerComponent().getContentDensityClass());
+}
+```
+
+The method `getContentDensityClass` is in [`APPLICATION/Component.js`](../APPLICATION/Component.js). It returns an empty string when the page, for example in the launchpad, already has a density class.
+
+A popup [lies outside the view in the page and needs the class too](https://ui5.sap.com/#/topic/13e6f3bfc54c4bd7952403e20ff447e7). For a `MessageBox`, pass it in the option `styleClass`. For a dialog, call [`syncStyleClass`](https://ui5.sap.com/#/api/module:sap/ui/core/syncStyleClass).
+
+### 11.4 Use UI5 classes and theme parameters before own CSS; never style through the DOM or override `.sapM…` classes
+
+SAP [does not guarantee that class names and the inner DOM of controls stay the same](https://ui5.sap.com/#/topic/9d87f925dfbb4e99b9e2963693aa00ef). CSS built on them can break with every update. In the launchpad, it can also change other apps that run in the same page.
+
+Look for a solution in this order:
+
+1. A property of the control, such as `type`, `state` or `design`.
+2. A UI5 class, such as [`sapUiSmallMarginTop`](https://ui5.sap.com/#/topic/777168ffe8324873973151dae2356d1c).
+3. A class of your own with a prefix of the app, and colours from the theme.
+
+```css
+/* ✅ */
+.zsmOrderNote {
+	background-color: var(--sapBackgroundColor);
+	padding: 1rem;
+}
+
+/* ❌ */
+.sapMInputBaseInner {
+	background-color: #fabd64 !important;
+}
+```
+
+- Use no fixed colours. They do not follow a dark or high-contrast theme.
+- Use no element names, no generated IDs and no `!important`.
+- Do not set styles on DOM elements in code. The next rendering can remove them.
+- Code that needs a theme value, for example for a chart, reads it with [`Parameters.get`](https://ui5.sap.com/#/api/sap.ui.core.theming.Parameters) and a callback. The synchronous call is deprecated.
+
+[`CSS/Style.css`](../CSS/Style.css) overrides many `.sapM…` classes. Read it as a collection of what existing apps contain, not as a model for new ones.
+
+> ⚠️ **VERSION-DEPENDENT: CSS custom properties.** SAP documents all theme values as `var(--sap…)` [as of 1.127](https://ui5.sap.com/#/topic/497c27a8ee26426faacd2b8a1751794a). In an app for an older version, check in the browser that the theme provides the variable, or use `Parameters.get`.
+
+---
 
 ## 12 Accessibility
 
-(to be written)
+### 12.1 Connect every input to a label
+
+A sighted user sees which label stands next to a field. A screen reader needs the connection in the code. SAP asks for [a label for every input](https://ui5.sap.com/#/topic/329a029f39e249a1bf89e3ffc006c8e1), and a placeholder does not replace it.
+
+```xml
+<!-- ✅ -->
+<Label
+	labelFor="Quantity"
+	text="{i18n>quantity}" />
+<Input
+	id="Quantity"
+	value="{model>/Quantity}" />
+
+<!-- ✅ No room for a visible label, such as in a toolbar -->
+<core:InvisibleText
+	id="SearchLabel"
+	text="{i18n>searchOrders}" />
+<SearchField
+	ariaLabelledBy="SearchLabel"
+	search=".onSearch" />
+
+<!-- ❌ -->
+<Input
+	value="{model>/Quantity}"
+	placeholder="{i18n>quantity}" />
+```
+
+A [`FormElement`](https://ui5.sap.com/#/api/sap.ui.layout.form.FormElement) assigns its label to its fields automatically. Set `labelFor` everywhere else.
+
+### 12.2 Give icon-only buttons a tooltip and meaningful images an `alt` text
+
+An icon without a text says nothing to a screen reader. SAP's [guidelines for labels and tooltips](https://ui5.sap.com/#/topic/329a029f39e249a1bf89e3ffc006c8e1) ask for a tooltip on an icon-only button, and for none on a button that has a text.
+
+```xml
+<!-- ✅ -->
+<Button
+	icon="sap-icon://delete"
+	tooltip="{i18n>delete}"
+	press=".onDelete" />
+<Image
+	src="{PhotoUrl}"
+	alt="{i18n>productPhoto}"
+	decorative="false" />
+
+<!-- ❌ The alt text is ignored: an image is decorative by default -->
+<Image
+	src="{PhotoUrl}"
+	alt="{i18n>productPhoto}" />
+```
+
+- [`Image`](https://ui5.sap.com/#/api/sap.m.Image) and [`Icon`](https://ui5.sap.com/#/api/sap.ui.core.Icon) are decorative by default, and accessibility tools skip them. Set `decorative="false"` when the picture carries information or can be pressed.
+- A picture that is only decoration stays decorative and needs no `alt`.
+- Say what the action does ("Delete"), not what the icon shows ("Bin").
+
+### 12.3 Never show a state by colour alone
+
+Some users cannot tell red from green, and a screen reader does not read colours. Show the state as a text, and use colour and icon in addition.
+
+```xml
+<!-- ✅ -->
+<ObjectStatus
+	icon="{ path: 'Status', formatter: '.formatter.getStatusIcon' }"
+	text="{StatusText}"
+	state="{ path: 'Status', formatter: '.formatter.getStatusState' }" />
+
+<!-- ❌ -->
+<core:Icon
+	color="{ path: 'Status', formatter: '.formatter.getStatusColor' }"
+	src="sap-icon://circle-task-2" />
+```
+
+- The same holds for rows, charts and tiles: a coloured row needs a column with the status.
+- An input with `valueState="Error"` needs a `valueStateText` that says what is wrong.
+- SAP suggests a simple test: [turn a screenshot into black and white](https://ui5.sap.com/#/topic/086c41c2441946219384197a6c82072b) and look for what disappears.
+
+This is a team rule.
+
+### 12.4 Keep every function usable by keyboard, and set the focus on purpose
+
+[Every function must work with the keyboard alone](https://ui5.sap.com/#/topic/e3038209d0e94f4487531956a60ef457). Standard controls support this. Problems start where an app adds its own events to a control that is not made for them.
+
+```xml
+<!-- ✅ -->
+<Link
+	text="{CustomerName}"
+	press=".onShowCustomer" />
+```
+
+```js
+// ✅ After a failed check, go to the first wrong field
+focusFirstError(aInputs) {
+	aInputs.find(oInput => oInput.getValueState() === ValueState.Error)?.focus();
+}
+
+// ❌ The Tab key does not reach a text
+addCustomerClick() {
+	this.byId("CustomerName").attachBrowserEvent("click", this.onShowCustomer, this);
+}
+```
+
+- Drag and drop, hover and double click need a second way, such as a button.
+- Arrange controls in the view in the order in which they are read. Do not rearrange them with CSS.
+- When the focused control disappears, [move the focus to where the user goes on](https://ui5.sap.com/#/topic/33fae3482358438e93daea5232527093). For a dialog, set `initialFocus` when the first control is not the right one.
+- Do not move the focus while the user works elsewhere on the page.
+
+A change that appears without focus, such as a message strip added later, is announced with [`InvisibleMessage`](https://ui5.sap.com/#/topic/b9a7d6f607f049988797b68b65e60901) (since 1.78).
+
+To test it, put the mouse away and run through the whole process once.
+
+### 12.5 Give pages, tables and dialogs a title that screen readers can find
+
+Users of screen readers can jump from title to title. SAP asks for [a title on pages, panels and tables](https://ui5.sap.com/#/topic/33fae3482358438e93daea5232527093). A dialog without one is [read out completely when it opens](https://ui5.sap.com/#/topic/5709e73d51f2401a9a5a89d8f5479132).
+
+```xml
+<!-- ✅ -->
+<Table
+	id="Items"
+	items="{ToItems}"
+	ariaLabelledBy="ItemsTitle">
+	<headerToolbar>
+		<OverflowToolbar>
+			<Title
+				id="ItemsTitle"
+				level="H2"
+				text="{i18n>titleItems}" />
+		</OverflowToolbar>
+	</headerToolbar>
+	<!-- columns and items -->
+</Table>
+
+<!-- ❌ A bold label looks like a title but is none -->
+<OverflowToolbar>
+	<Label
+		design="Bold"
+		text="{i18n>titleItems}" />
+</OverflowToolbar>
+```
+
+- Use [`sap.m.Title`](https://ui5.sap.com/#/api/sap.m.Title) for headings. `level` follows the structure of the page. For the size, use `titleStyle`.
+- Without a visible title, use a `core:InvisibleText` and `ariaLabelledBy`.
+- Give every `Dialog` a `title`.
+
+---
 
 ## 13 Security
 
-(to be written)
+### 13.1 Treat client-side checks as convenience; the backend decides
+
+The user controls the browser. Every check there can be switched off, and every request can be sent without the app. SAP's documentation says the same: [the server always has to validate the data again](https://ui5.sap.com/#/topic/91f3b66b6f4d1014b6dd926db0e91070).
+
+```xml
+<!-- ✅ Spares the user a useless click; the service checks the authorization again -->
+<Button
+	text="{i18n>approve}"
+	visible="{CanApprove}"
+	press=".onApprove" />
+```
+
+- A hidden button, a disabled field or a filter in the app protects nothing. A user can call the service directly.
+- Do not load data that the user may not see and then hide it. It is visible in the network trace.
+- Do not decide on roles in the app, for example by comparing a user name. Let the service return what the user may do.
+
+The checks belong in the backend: [GWGuide Rule 7.1](https://github.com/serhatmercan/GWGuide/blob/master/docs/Gateway-Development-Rules.md#71-check-business-authorization-for-every-read-and-every-change-in-the-dpc-or-in-the-class-it-calls) and [ABAPGuide Rule 8.1](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#81-check-authorization-wherever-business-data-is-read-or-changed-and-evaluate-sy-subrc).
+
+### 13.2 Show untrusted text only through controls that escape it; never build HTML from strings
+
+UI5 controls [escape the text they show](https://ui5.sap.com/#/topic/91f0bd316f4d1014b6dd926db0e91070). A `<script>` in a comment field appears as text and does not run. HTML that is put together from strings loses this protection, and a value from the database becomes code (cross-site scripting).
+
+```js
+// ✅
+this.byId("Comment").setText(sComment);
+
+// ❌
+this.byId("Comment").getDomRef().innerHTML = `<b>${sComment}</b>`;
+
+// ❌ Preview is a core:HTML control
+this.byId("Preview").setContent(`<div>${sComment}</div>`);
+```
+
+- Untrusted is every text that a user or another system has entered, also when your own backend delivers it.
+- Do not escape a text before you give it to a control. The control expects it unescaped.
+- To show a PDF, use `sap.m.PDFViewer` instead of an `<iframe>` made from a string.
+- Where HTML from strings cannot be avoided, encode every value with [`encodeXML`](https://ui5.sap.com/#/api/module:sap/base/security/encodeXML).
+
+### 13.3 Sanitize HTML before it reaches `FormattedText`, `core:HTML` or a rich text editor
+
+Some texts are meant to be HTML, such as a long text with bold words. The controls for this protect differently:
+
+| Control | Protection |
+|---|---|
+| [`sap.m.FormattedText`](https://ui5.sap.com/#/api/sap.m.FormattedText) | Shows only a limited set of tags and only safe links |
+| [`sap.ui.core.HTML`](https://ui5.sap.com/#/api/sap.ui.core.HTML) | None by default; scripts in the content run |
+| [`sap.ui.richtexteditor.RichTextEditor`](https://ui5.sap.com/#/topic/91f3768f6f4d1014b6dd926db0e91070) | Sanitizes by default (`sanitizeValue`) |
+
+```xml
+<!-- ✅ -->
+<FormattedText htmlText="{LongText}" />
+
+<!-- ✅ Only when FormattedText lacks a tag -->
+<core:HTML
+	content="{LongText}"
+	sanitizeContent="true" />
+
+<!-- ❌ -->
+<core:HTML content="{LongText}" />
+```
+
+- Never set `sanitizeValue` to `false`.
+- The backend also cleans the text before it stores it. Other consumers may have no such protection.
+
+The chapters are [`TOOLS/FORMATTEDTEXT/FormattedText.xml`](../TOOLS/FORMATTEDTEXT/FormattedText.xml) and [`TOOLS/HTML/Html.xml`](../TOOLS/HTML/Html.xml). The second one shows fixed content, so it needs no sanitizer.
+
+The order of the controls and the check in the backend are team rules.
+
+### 13.4 Keep the app compatible with a strict CSP: no inline script, no `eval`
+
+A [Content Security Policy](https://ui5.sap.com/#/topic/fe1a6dba940e479fb7c3bc753f92b28c) (CSP) tells the browser which scripts may run. It stops many injected scripts, but only when the app itself needs no exception. SAP [strongly recommends](https://ui5.sap.com/#/topic/1f81a093a9f3433983dcb2ebe11cd4cd) CSP-compliant apps.
+
+```html
+<!-- ✅ index.html -->
+<script
+	id="sap-ui-bootstrap"
+	src="resources/sap-ui-core.js"
+	data-sap-ui-async="true"
+	data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
+	data-sap-ui-resource-roots='{ "com.serhatmercan": "./" }'></script>
+
+<!-- ❌ -->
+<script>
+	sap.ui.getCore().attachInit(function () { startApp(); });
+</script>
+```
+
+- The attribute names with hyphens are [documented since 1.120](https://ui5.sap.com/#/topic/91f2d03b6f4d1014b6dd926db0e91070). Older versions use `data-sap-ui-oninit` and `data-sap-ui-resourceroots`.
+- Write no `<script>` with code in the HTML, no `onclick="…"` and no `javascript:` links.
+- Use no `eval` and no `new Function()`, and pass no text as the first argument of `setTimeout`.
+- Load everything asynchronously (3.2). Synchronous loading needs `unsafe-eval`.
+
+> ⚠️ **VERSION-DEPENDENT: CSP support of the libraries.** Some libraries still need `unsafe-eval` or `unsafe-inline`. [SAP's page](https://ui5.sap.com/#/topic/fe1a6dba940e479fb7c3bc753f92b28c) lists them; read it in the version of your app. Test a policy with the header `Content-Security-Policy-Report-Only` before you enforce it.
+
+### 13.5 Let the OData model handle the CSRF token; pass it on only for uploads
+
+The OData model [reads the token and sends it with every change](https://ui5.sap.com/#/topic/91f3e6056f4d1014b6dd926db0e91070). Code that fetches it again adds a round trip and a source of errors. Requests outside the model, such as a file upload, need the token from you:
+
+```js
+// ✅ V2: take the token from the model
+async onUpload() {
+	const oFileUploader = this.byId("FileUploader");
+	const sToken = await this.getModel().securityTokenAvailable();
+
+	oFileUploader.destroyHeaderParameters();
+	oFileUploader.addHeaderParameter(new FileUploaderParameter({
+		name: "x-csrf-token",
+		value: sToken
+	}));
+	oFileUploader.setSendXHR(true);
+	oFileUploader.upload();
+}
+```
+
+- `FileUploader` sends header parameters [only with `sendXHR`](https://ui5.sap.com/#/api/sap.ui.unified.FileUploader).
+- `getSecurityToken()` is [deprecated since 1.119](https://ui5.sap.com/#/api/sap.ui.model.odata.v2.ODataModel). Use `securityTokenAvailable()`.
+- Never write the token to a log or into a URL.
+- When an upload fails because of the token, correct the app. Do not have the check switched off in the backend: [GWGuide Rule 7.4](https://github.com/serhatmercan/GWGuide/blob/master/docs/Gateway-Development-Rules.md#74-change-data-only-through-post-put-merge-patch-or-delete-and-keep-the-csrf-check-switched-on).
+
+### 13.6 Check a URL before opening it, and send no user data to third parties
+
+A URL from a data field can point anywhere, or start with `javascript:`. Define the targets you allow, and check against them with the [`URLListValidator`](https://ui5.sap.com/#/api/module:sap/base/security/URLListValidator) (since 1.85):
+
+```js
+// ✅ Once in Component.js
+URLListValidator.add("https", "docs.example.com");
+
+// ✅
+onOpenDocument(oEvent) {
+	const sUrl = oEvent.getSource().getBindingContext().getProperty("DocumentUrl");
+
+	if (!URLListValidator.validate(sUrl)) {
+		MessageBox.error(this.getText("urlNotAllowed"));
+		return;
+	}
+	openWindow(sUrl);
+}
+
+// ❌
+onOpenDocument(oEvent) {
+	window.open(oEvent.getSource().getBindingContext().getProperty("DocumentUrl"), "_blank");
+}
+```
+
+- While the list is empty, `validate` checks only [whether the URL is valid](https://ui5.sap.com/#/topic/91f3768f6f4d1014b6dd926db0e91070), not where it leads.
+- With the first entry, every other target is rejected, also for links in sanitized HTML (13.3). The list is shared by the whole page. In the launchpad, agree on it with the operator, and never call `clear()`.
+- Validate an absolute URL. The validator does not resolve relative ones.
+- [`sap/ui/util/openWindow`](https://ui5.sap.com/#/api/module:sap/ui/util/openWindow) (since 1.84) opens the window with `noopener` and `noreferrer`, so that the new page has no access to the app.
+
+Call no external service from the browser with data of the user, such as the location, the name or the IP address. Such a service needs an approval, and the call goes through the backend or a configured destination. This paragraph is a team rule.
+
+### 13.7 Put no credentials, hosts or personal data into code, logs, URLs or browser storage
+
+The user can read everything the browser loads: the source, the manifest, source maps and the browser storage. A URL also ends up in the browser history and in server logs.
+
+The manifest names the service with a relative path (3.3). The server or a destination knows the host:
+
+```json
+"dataSources": {
+	"mainService": {
+		"uri": "/sap/opu/odata/sap/ZSM_ORDER_SRV/",
+		"type": "OData"
+	}
+}
+```
+
+```js
+// ✅ Logs the technical fact, not the data
+Log.error("Order could not be saved", oError.statusCode);
+
+// ❌
+const sServiceUrl = "https://<host>:<port>/sap/opu/odata/sap/ZSM_ORDER_SRV/";
+const mHeaders = { Authorization: "Basic <credentials>" };
+
+// ❌
+localStorage.setItem("user", JSON.stringify(oUser));
+Log.info("Current user", JSON.stringify(oUser));
+```
+
+- Hosts and users belong in destinations, or in a local file that is never committed.
+- Keep only harmless settings in `localStorage`, such as a chosen view. Use a key with the prefix of the app, and remove only that key. `localStorage.clear()` also deletes the data of other apps on the same host.
+- A route pattern contains technical keys, no names and no e-mail addresses.
+- A secret that was committed once counts as known. Change it. Deleting the line is not enough.
+
+The same rules apply in ABAP: [ABAPGuide Rule 8.5](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#85-never-hard-code-credentials-hosts-or-destinations) and [ABAPGuide Rule 8.8](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#88-log-no-secrets-and-no-personal-data-beyond-what-the-purpose-needs).
+
+This is a team rule.
+
+---
 
 ## 14 Routing and Launchpad
 
