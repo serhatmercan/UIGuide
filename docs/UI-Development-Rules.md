@@ -1,12 +1,12 @@
 # UI Development Rules
 
-> 📝 **Status:** Sections 0–13 written and verified; sections 14–20 to be written.
+> 📝 **Status:** Draft complete: sections 0–20 written and verified.
 
 ## 0 Purpose and Status
 
 ### 0.1 Treat this document as the team rule set for UI5 and Fiori code
 
-These rules cover what UIGuide teaches: SAPUI5 controllers, views, fragments and data binding, Fiori elements extensions, and the use of OData services from the UI. They are numbered so that reviews can cite them instead of arguing from taste.
+These rules cover what UIGuide teaches: SAPUI5 controllers, views, fragments and data binding, Fiori elements extensions, and the use of OData services from the UI. They are numbered so that reviews can cite them instead of arguing from taste. The examples are JavaScript; a section on TypeScript will follow.
 
 Facts about UI5 come from SAP's documentation and API Reference on [ui5.sap.com](https://ui5.sap.com/). When a rule and the documentation disagree on a fact, the documentation wins and the rule gets fixed. This is the same principle as [ABAPGuide Rule 0.1](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#01-treat-this-document-as-the-team-rule-set-for-abap-code). A rule that rests on team practice says so: *This is a team rule.*
 
@@ -609,6 +609,8 @@ Attributes always come in this order, sorted alphabetically within each group:
 4. state, such as `editable`, `enabled`, `required`, `visible`
 5. layout, such as `class` or `width`
 6. events
+
+On a root element, the `xmlns` declarations and `controllerName` come before `id`. A `text`, `icon` or `src` that is bound to data counts as a data binding, `state` and `valueState` count as state, and `demandPopin` and `minScreenWidth` count as layout.
 
 ```xml
 <!-- ✅ -->
@@ -1964,28 +1966,823 @@ This is a team rule.
 
 ## 14 Routing and Launchpad
 
-(to be written)
+### 14.1 Navigate through the router, with matching names for route, target and view
+
+The router keeps the URL, the browser history and the visible page in step. Code that swaps pages by hand, for example with `oApp.to()`, breaks the Back button and the reload. UI5 describes the parts under [Routing and Navigation](https://ui5.sap.com/#/topic/3d18f20bd2294228acb6910d8e8a5fb5).
+
+```json
+"routing": {
+	"config": {
+		"routerClass": "sap.m.routing.Router",
+		"type": "View",
+		"viewType": "XML",
+		"path": "com.serhatmercan.view",
+		"controlId": "App",
+		"controlAggregation": "pages",
+		"async": true,
+		"bypassed": { "target": "NotFound" }
+	},
+	"routes": [
+		{ "name": "Main", "pattern": "", "target": "Main" },
+		{ "name": "Order", "pattern": "Orders/{OrderID}", "target": "Order" }
+	],
+	"targets": {
+		"Main": { "id": "Main", "name": "Main", "level": 1 },
+		"Order": { "id": "Order", "name": "Order", "level": 2 },
+		"NotFound": { "id": "NotFound", "name": "NotFound", "transition": "show" }
+	}
+}
+```
+
+- One screen has one name: the route `Order` shows the target `Order`, which loads `Order.view.xml`.
+- Navigate with `navTo` and the route name. Never write the hash yourself.
+- The `level` sets the direction of the slide animation.
+
+[`PAGE/NAVIGATION/Navigation.js`](../PAGE/NAVIGATION/Navigation.js) shows the variants of `navTo`.
+
+The matching names are a team rule.
+
+### 14.2 Put the object key into the route, so that a reload or a shared link works
+
+A model lives only until the next reload. When the key of the object is kept there, a reload, a bookmark or a link in an e-mail opens an empty page. With the key as a [mandatory parameter](https://ui5.sap.com/#/topic/f96d2522a5ca4382a274ae3c6d002ca0) of the pattern, the URL is enough to show the object.
+
+```js
+// ✅ Route pattern: Orders/{OrderID}
+onOpenOrder(oEvent) {
+	const sOrderId = oEvent.getSource().getBindingContext().getProperty("OrderID");
+
+	this.getRouter().navTo("Order", { OrderID: encodeURIComponent(sOrderId) });
+}
+
+// ❌ Route pattern: Order
+onOpenOrder(oEvent) {
+	const sOrderId = oEvent.getSource().getBindingContext().getProperty("OrderID");
+
+	this.getModel("model").setProperty("/OrderID", sOrderId);
+	this.getRouter().navTo("Order");
+}
+```
+
+The target decodes the key and then binds the view as in 7.3.
+
+- `navTo` leaves [reserved characters such as `/` and `?`](https://ui5.sap.com/#/api/sap.ui.core.routing.Router) as they are. Encode a key that can contain them, and [decode it with `decodeURIComponent`](https://ui5.sap.com/#/topic/2366345a94f64ec1a80f9d9ce50a59ef) in the target.
+- Pass the key, not the whole object. The target reads the current data.
+- The key is technical. Names and e-mail addresses do not belong in a URL (13.7).
+
+[`APPLICATION/Object.controller.js`](../APPLICATION/Object.controller.js) takes the key from a model and shows the weakness described here.
+
+### 14.3 Handle an unknown route and a missing object with a not-found page
+
+Two things can be wrong with a link: no route matches it, or the object behind it does not exist. Without handling, the user sees an empty page in both cases.
+
+- **No route matches.** The router shows the target in [`bypassed`](https://ui5.sap.com/#/topic/e047e0596e8a4a1db50f4a53c11f4276) (14.1). The key is written in lower case.
+- **The object is missing.** The binding has no context. Show the same target [without changing the hash](https://ui5.sap.com/#/topic/d9efab307ecc42b180b12cc8956e22d7), so that the wrong link stays visible:
+
+```js
+// ✅
+bindOrder(sPath) {
+	this.getView().bindElement({
+		path: sPath,
+		events: {
+			change: () => {
+				if (!this.getView().getBindingContext()) {
+					this.getRouter().getTargets().display("NotFound");
+				}
+			}
+		}
+	});
+}
+```
+
+- Build the page with [`sap.m.IllustratedMessage`](https://ui5.sap.com/#/api/sap.m.IllustratedMessage). `sap.m.MessagePage` is [deprecated since 1.112](https://ui5.sap.com/#/api/sap.m.MessagePage).
+- Give the page [a way back](https://ui5.sap.com/#/topic/66670b0aab3948469d5cc8276113e9ea).
+
+The page is [`APPLICATION/NotFound.view.xml`](../APPLICATION/NotFound.view.xml).
+
+### 14.4 Navigate to other apps by intent through the launchpad service, and handle its absence
+
+An intent such as `Customer-display` names what the user wants to do, not where the app is. The launchpad finds the app and checks whether the user has it. A URL built by hand breaks when the launchpad or the app moves.
+
+```js
+// ✅
+async onOpenCustomer(oEvent) {
+	const sCustomerId = oEvent.getSource().getBindingContext().getProperty("CustomerID");
+	const oContainer = sap.ui.require("sap/ushell/Container");
+
+	if (!oContainer) {
+		MessageToast.show(this.getText("launchpadOnly"));
+		return;
+	}
+
+	const oTarget = {
+		target: { semanticObject: "Customer", action: "display" },
+		params: { CustomerID: sCustomerId }
+	};
+	const oComponent = this.getOwnerComponent();
+
+	try {
+		const oNavigation = await oContainer.getServiceAsync("Navigation");
+		const [oResult] = await oNavigation.isNavigationSupported([oTarget], oComponent);
+
+		if (oResult.supported) {
+			await oNavigation.navigate(oTarget, oComponent);
+		} else {
+			MessageToast.show(this.getText("appNotAvailable"));
+		}
+	} catch (oError) {
+		this.showError(oError);
+	}
+}
+```
+
+- `sap.ui.require` with a single name returns the module only when it is already loaded. In a standalone app it is not, so the result is `undefined`.
+- `getService` is [deprecated since 1.77](https://ui5.sap.com/#/api/sap.ushell.Container). Use `getServiceAsync`.
+- To return to the home page, navigate to `{ target: { shellHash: "#" } }`. SAP [warns against `#Shell-home`](https://ui5.sap.com/#/api/sap.ushell.services.Navigation).
+
+> ⚠️ **VERSION-DEPENDENT: the `Navigation` service.** It exists [since 1.120](https://ui5.sap.com/#/api/sap.ushell.services.Navigation). Older versions use [`CrossApplicationNavigation`](https://ui5.sap.com/#/api/sap.ushell.services.CrossApplicationNavigation), which is deprecated since 1.120, and reach the container through the global `sap.ushell.Container`.
+
+[`PAGE/NAVIGATION/Navigation.js`](../PAGE/NAVIGATION/Navigation.js) shows the older calls.
+
+### 14.5 Declare inbound intents in the manifest, and read start parameters from the component
+
+The [manifest](https://ui5.sap.com/#/topic/be0cf40f61184b358b5faedaec98b2da) tells which intents the app answers and which parameters it takes. Other teams and the launchpad administrator read it there, not in the code.
+
+```json
+"crossNavigation": {
+	"inbounds": {
+		"OrderDisplay": {
+			"semanticObject": "SalesOrder",
+			"action": "display",
+			"signature": {
+				"parameters": {
+					"OrderID": { "required": false }
+				},
+				"additionalParameters": "ignored"
+			}
+		}
+	}
+}
+```
+
+The launchpad passes the values as [component data](https://ui5.sap.com/#/topic/ecbc417ff264498b96bc364c53280242). Each parameter arrives as an array:
+
+```js
+// ✅ Component.js
+init() {
+	UIComponent.prototype.init.apply(this, arguments);
+
+	const oRouter = this.getRouter();
+	const sOrderId = this.getComponentData()?.startupParameters?.OrderID?.[0];
+
+	oRouter.initialize();
+
+	if (sOrderId && !oRouter.getHashChanger().getHash()) {
+		oRouter.navTo("Order", { OrderID: encodeURIComponent(sOrderId) }, true);
+	}
+}
+
+// ❌ Reads the URL of the launchpad
+const sOrderId = new URLSearchParams(window.location.search).get("OrderID");
+```
+
+- An existing hash wins. Otherwise a reload on another page would jump back to the start parameter.
+- The third argument of `navTo` replaces the history entry, so that Back leaves the app.
+- A start parameter comes from a URL. Treat it as untrusted input (13.1).
+- Outside the launchpad there is no component data. The optional chaining covers that case.
+
+---
 
 ## 15 Fiori Elements, Annotations and Smart Controls
 
-(to be written)
+### 15.1 Use Fiori elements for OData V4 in new apps; keep the V2 templates for existing ones
+
+> **Lifecycle:** `ABAP CLOUD / MODERN CONTEXT`. Fiori elements for OData V4 needs a V4 service. Existing apps on the V2 templates are `CLASSIC BUT STILL RELEVANT`.
+
+SAP [recommends the V4 version for new applications](https://ui5.sap.com/#/topic/03265b0408e2432c9571d6b3feb6b1fd). It offers building blocks in addition to the floorplans, so one app can mix generated pages with freestyle parts.
+
+| | OData V2 | OData V4 |
+|---|---|---|
+| Library | `sap.suite.ui.generic.template` | `sap.fe.templates` |
+| Configuration in the manifest | `sap.ui.generic.app` | `sap.ui5/routing/targets` |
+| Parts for own pages | smart controls (15.6) | [building blocks](https://ui5.sap.com/#/topic/24c1304739dd4f19af0ce2482c4d9bbe) |
+
+- The two versions share no extension code. Check the version of each example before you copy it; SAP documents most topics twice.
+- Do not move a V2 app to V4 only for the template. The service decides (1.5).
+
+The examples of this guide use V2: [`LISTREPORT/manifest.json`](../LISTREPORT/manifest.json), [`ANALYTICALLISTPAGE/manifest.json`](../ANALYTICALLISTPAGE/manifest.json) and [`OVERVIEWPAGE/manifest.json`](../OVERVIEWPAGE/manifest.json).
+
+### 15.2 Keep UI annotations in CDS; use a local annotation file only for what one app needs
+
+SAP [recommends maintaining annotations in the backend](https://ui5.sap.com/#/topic/83c89ccef12f48ab98f6c3811bd025b3). They then live next to the data model, and every app on the service can use them. A local file serves only the app that contains it.
+
+| Where | What |
+|---|---|
+| Metadata extension in CDS | Columns, field groups, filters, labels: everything that describes the data |
+| Local annotation file | A difference that only this app needs, or a backend that you cannot change |
+
+- A term in a local file [replaces the backend term as a whole](https://ui5.sap.com/#/topic/83c89ccef12f48ab98f6c3811bd025b3). A local `UI.LineItem` with one column hides all others.
+- Register the file in `dataSources` of the manifest, as in [`LISTREPORT/manifest.json`](../LISTREPORT/manifest.json).
+- Put its texts into i18n (10.1).
+
+How to write the annotations is described in [CDSGuide Rule 3.6](https://github.com/serhatmercan/CDSGuide/blob/master/docs/CDS-Development-Rules.md#36-put-presentation-annotations-into-metadata-extensions) and [CDSGuide Rule 9.5](https://github.com/serhatmercan/CDSGuide/blob/master/docs/CDS-Development-Rules.md#95-write-one-metadata-extension-per-entity-and-layer). The same terms in XML are in [`ANNOTATION/Annotation.xml`](../ANNOTATION/Annotation.xml).
+
+### 15.3 Extend in this order: annotation, manifest setting, extension point, controller extension
+
+Each step puts more code into the responsibility of the app. SAP says to use extensions [only when annotations and manifest settings cannot do it](https://ui5.sap.com/#/topic/d9c146a4e0f049108cf8231bfca5585b), and the same holds [for V2](https://ui5.sap.com/#/topic/a5d985e8958743c8a99c09f31f117cbb).
+
+1. **Annotation:** a column, a field group, a criticality.
+2. **Manifest setting:** the table type, the initial load, a variant.
+3. **Extension point:** a custom column, section or filter as a fragment.
+4. **Controller extension:** logic at a documented hook, such as a check before saving.
+
+Replacing a whole controller is not a step in this list. SAP [prefers controller extensions](https://ui5.sap.com/#/topic/b0b14bf4dcdb476fb0d63877c1beff7c) for most cases.
+
+When a page needs extensions in most of its parts, the floorplan does not fit. Go back to 1.6.
+
+The order of steps 3 and 4 is a team rule.
+
+### 15.4 Write controller extensions with the extension API of the template's generation, not with `sap.ui.controller`
+
+A [class-based controller extension](https://ui5.sap.com/#/topic/21515f09c0324218bb705b27407f5d61) adds methods and overrides documented hooks. Several extensions can work on one controller without knowing each other.
+
+```js
+// ✅ V4: ext/controller/OrderPageExt.controller.js
+sap.ui.define([
+	"sap/ui/core/mvc/ControllerExtension"
+], (ControllerExtension) => {
+	"use strict";
+
+	return ControllerExtension.extend("com.serhatmercan.ext.controller.OrderPageExt", {
+
+		override: {
+			editFlow: {
+				onBeforeSave() {
+					return this.confirmLargeOrder();
+				}
+			}
+		},
+
+		confirmLargeOrder() {
+			// Returns a promise; a rejection stops the save
+		}
+
+	});
+});
+
+// ❌ Deprecated factory
+sap.ui.controller("com.serhatmercan.ext.controller.OrderPageExt", {});
+```
+
+The manifest connects the extension to the page:
+
+```json
+"extends": {
+	"extensions": {
+		"sap.ui.controllerExtensions": {
+			"sap.fe.templates.ObjectPage.ObjectPageController": {
+				"controllerName": "com.serhatmercan.ext.controller.OrderPageExt"
+			}
+		}
+	}
+}
+```
+
+| | OData V2 | OData V4 |
+|---|---|---|
+| Page in the manifest | `sap.suite.ui.generic.template.ObjectPage.view.Details` | `sap.fe.templates.ObjectPage.ObjectPageController` |
+| Hooks | [`beforeSaveExtension` and others](https://ui5.sap.com/#/api/sap.suite.ui.generic.template.ObjectPage.controllerFrameworkExtensions) | [`editFlow.onBeforeSave` and others](https://ui5.sap.com/#/api/sap.fe.core.controllerextensions.EditFlow) |
+
+> ⚠️ **VERSION-DEPENDENT: class-based extensions in the V2 templates.** SAP describes this form [together with 1.120](https://ui5.sap.com/#/topic/4120052d90374ce8b1cea24a0d8bd317), where `registerControllerExtensions` is deprecated. Verify it in your version before you convert an existing extension.
+
+[`LISTREPORT/ListReportExt.controller.js`](../LISTREPORT/ListReportExt.controller.js) still uses `sap.ui.controller`, which is deprecated (1.2). It stays as a historical example.
+
+### 15.5 Use the extension API instead of generated control IDs
+
+The template creates the controls, and SAP may exchange them in any release. SAP's rule is clear: [do not access controls, properties or models that the framework has created](https://ui5.sap.com/#/topic/d9c146a4e0f049108cf8231bfca5585b). The extension API stays compatible.
+
+```js
+// ✅ V4
+async onApproveSelected() {
+	const oExtensionAPI = this.base.getExtensionAPI();
+	const aContexts = oExtensionAPI.getSelectedContexts();
+
+	await this.approveOrders(aContexts);
+	await oExtensionAPI.refresh();
+}
+
+// ❌ Generated ID
+onApproveSelected() {
+	const aContexts = this.base.byId("fe::table::Orders::LineItem-innerTable").getSelectedContexts();
+}
+```
+
+| | OData V2 | OData V4 |
+|---|---|---|
+| Access | [`extensionAPI` of the page controller](https://ui5.sap.com/#/topic/a5a4ec60365a42a5b7b64b4a0e23cdd6) | [`this.base.getExtensionAPI()`](https://ui5.sap.com/#/topic/bd2994b69ef542998becbc69ab093f7e) |
+| Selected rows | `getSelectedContexts()` | `getSelectedContexts()` |
+| Reload the list | `refreshTable()` | `refresh()` |
+
+- Controls in your own fragments are yours. Access them by ID as usual.
+- Some SAP samples use generated IDs. They work in the version they were written for.
+
+[`CONTROLLER/Controller.js`](../CONTROLLER/Controller.js) notes that generated IDs differ between releases.
+
+### 15.6 Configure smart controls through annotations and their documented events, such as `beforeRebindTable`
+
+> **Lifecycle:** `CLASSIC BUT STILL RELEVANT`. Smart controls belong to existing OData V2 apps (1.7). New V4 apps use Fiori elements and its building blocks (15.1).
+
+A [smart table](https://ui5.sap.com/#/topic/bed8274140d04fc0b9bcb2db42d8bac2) reads its columns from the metadata and binds its inner table again on every search. Code that changes the inner binding is lost with the next search. The event `beforeRebindTable` runs before each binding and receives its parameters:
+
+```xml
+<!-- ✅ -->
+<smartTable:SmartTable
+	id="OrderTable"
+	enableAutoBinding="true"
+	entitySet="OrderSet"
+	requestAtLeastFields="OrderID,Status"
+	smartFilterId="OrderFilter"
+	tableType="ResponsiveTable"
+	beforeRebindTable=".onBeforeRebindOrderTable" />
+```
+
+```js
+// ✅
+onBeforeRebindOrderTable(oEvent) {
+	const { filters: aFilters } = oEvent.getParameter("bindingParams");
+
+	aFilters.push(new Filter("IsDeleted", FilterOperator.EQ, false));
+}
+
+// ❌ Lost with the next search
+onSearch() {
+	this.byId("OrderTable").getTable().getBinding("items").filter([
+		new Filter("IsDeleted", FilterOperator.EQ, false)
+	]);
+}
+```
+
+- Columns, filters and labels come from annotations (15.2), not from code.
+- `requestAtLeastFields` names fields that the code needs and no column shows.
+- Read loading errors and results through `bindingParams.events`. The event `dataReceived` is [deprecated since 1.56](https://ui5.sap.com/#/api/sap.ui.comp.smarttable.SmartTable).
+- The event of both smart controls is spelled `initialise`.
+
+The chapters are [`TOOLS/SMARTTABLE/SmartTable.xml`](../TOOLS/SMARTTABLE/SmartTable.xml), [`TOOLS/SMARTFILTERBAR/SmartFilterBar.xml`](../TOOLS/SMARTFILTERBAR/SmartFilterBar.xml) and [`TOOLS/SMARTFIELD/`](../TOOLS/SMARTFIELD/).
+
+---
 
 ## 16 Performance
 
-(to be written)
+### 16.1 Measure before you optimise
+
+A guess about the slow part is often wrong, and the change makes the code harder to read for nothing. Measure, change one thing, measure again.
+
+| Question | Tool |
+|---|---|
+| Which requests run, how long, how large? | Network tab of the browser |
+| Does the app break known UI5 rules? | [Support Assistant](https://ui5.sap.com/#/topic/57ccd7d7103640e3a187ed55e1d2c163) |
+| How long does my own code take? | [`sap/ui/performance/Measurement`](https://ui5.sap.com/#/topic/78880c09a1954a02b49c21357d45c91f) |
+
+- Test with a realistic amount of data. Ten rows hide every problem.
+- Start with SAP's [performance checklist](https://ui5.sap.com/#/topic/9c6400eb7dc145b78e94a81e6e390780).
+- When one request takes most of the time, the cause is in the backend: [ABAPGuide Rule 9.1](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#91-measure-before-you-optimise).
+
+This is a team rule.
+
+### 16.2 Page long lists by growing or scrolling; do not raise `setSizeLimit`
+
+SAP lists [loading large amounts of data](https://ui5.sap.com/#/topic/966d67c8cc5046419d1b35556cd9e447) as an important performance issue. A list that pages requests only what the user looks at.
+
+```xml
+<!-- ✅ -->
+<Table
+	id="Orders"
+	items="{/OrderSet}"
+	growing="true"
+	growingScrollToLoad="true"
+	growingThreshold="50">
+	<!-- columns and items -->
+</Table>
+```
+
+```js
+// ❌ Every list of the model can now load 10,000 entries
+this.getModel().setSizeLimit(10000);
+```
+
+- [`growing`](https://ui5.sap.com/#/topic/9164ba7047b74a25a19baf9c5bb986ae) works for `sap.m.List` and `sap.m.Table`. `sap.ui.table.Table` pages on its own while scrolling. Rule 11.2 helps to choose.
+- A model uses [at most 100 entries](https://ui5.sap.com/#/api/sap.ui.model.Model) for a list binding by default. A control without paging, such as `ComboBox`, therefore shows only the first 100.
+- When a `ComboBox` needs more than that, use an input with a value help. For a small fixed list slightly above the limit, set [`length` in that one binding](https://ui5.sap.com/#/topic/91f0d8ab6f4d1014b6dd926db0e91070) instead of changing the model.
+
+[`APPLICATION/CRUD.js`](../APPLICATION/CRUD.js) reads in blocks with `$skip` and `$top`. This is meant for a mass export, not for a list on the screen.
+
+### 16.3 Request only the fields and expansions the screen shows
+
+Without a selection, the service returns every property of the entity, also the calculated ones. SAP recommends [a `$select` for list bindings](https://ui5.sap.com/#/topic/408b40efed3c416681e1bd8cdd8910d4) of the V2 model.
+
+```xml
+<!-- ✅ V2 -->
+<List
+	id="Customers"
+	items="{ path: '/CustomerSet', parameters: { select: 'CustomerID,CustomerName' } }">
+	<!-- items -->
+</List>
+```
+
+- Include the key properties. The V4 model derives the whole list on its own (8.2).
+- Expand only what is visible at once. Bind the items of a closed tab when the user opens it.
+- Do not create hidden controls in advance. An invisible table is [still created and still bound](https://ui5.sap.com/#/topic/966d67c8cc5046419d1b35556cd9e447). Load a fragment when it is needed (5.6).
+
+What an expansion costs in the backend is described in [GWGuide Rule 11.4](https://github.com/serhatmercan/GWGuide/blob/master/docs/Gateway-Development-Rules.md#114-keep-the-cost-of-expand-in-view-a-navigation-is-read-once-per-parent-entity).
+
+### 16.4 Filter, sort and count on the server
+
+The browser holds only the entries loaded so far. A filter or a total in JavaScript is therefore wrong as soon as the list has a second page, and loading everything first is slow.
+
+```js
+// ✅
+onSearchOrders(oEvent) {
+	const sQuery = oEvent.getParameter("query");
+	const aFilters = sQuery ? [new Filter("CustomerName", FilterOperator.Contains, sQuery)] : [];
+
+	this.byId("Orders").getBinding("items").filter(aFilters, FilterType.Application);
+}
+
+// ❌ Sees only the loaded rows
+onSearchOrders(oEvent) {
+	const sQuery = oEvent.getParameter("query");
+	const aItems = this.byId("Orders").getItems();
+
+	aItems.forEach(oItem => oItem.setVisible(oItem.getTitle().includes(sQuery)));
+}
+```
+
+- Read the total from the binding with `getLength()`, not from the number of items.
+- The V2 model sends [a separate `$count` request](https://ui5.sap.com/#/api/sap.ui.model.odata.CountMode) by default. `"defaultCountMode": "Inline"` saves this round trip.
+- Let the service compute sums over many rows. SAP names [aggregation on the client](https://ui5.sap.com/#/topic/966d67c8cc5046419d1b35556cd9e447) as something to avoid.
+
+The service must support this: [GWGuide Rule 11.1](https://github.com/serhatmercan/GWGuide/blob/master/docs/Gateway-Development-Rules.md#111-push-filter-orderby-top-and-skip-into-the-database-read-use-iwbepcl_mgw_data_util-only-for-small-bounded-sets) and [GWGuide Rule 11.3](https://github.com/serhatmercan/GWGuide/blob/master/docs/Gateway-Development-Rules.md#113-answer-inlinecount-and-count-with-a-count-on-the-database).
+
+### 16.5 Ship a component preload, and load rarely used libraries on demand
+
+Without a preload, the browser requests every controller, view and fragment one by one. The build puts them into one file, [`Component-preload.js`](https://ui5.sap.com/#/topic/408b40efed3c416681e1bd8cdd8910d4).
+
+- Deploy the result of the build, not the source folder. The build runs with UI5 CLI or SAP Fiori tools.
+- Check the Network tab after the first deployment. `Component-preload.js` must load, and single controllers must not.
+
+A library that only one function needs is marked as [`lazy`](https://ui5.sap.com/#/topic/8521ad1955f340f9a6207d615c88d7fd) in the manifest (3.3). The app loads it before the first use:
+
+```js
+// ✅ sap/ui/core/Lib is imported as Library
+async onExportOrders() {
+	try {
+		await Library.load({ name: "sap.ui.export" });
+	} catch (oError) {
+		this.showError(oError);
+		return;
+	}
+
+	sap.ui.require(["sap/ui/export/Spreadsheet"], (Spreadsheet) => {
+		this.exportOrders(Spreadsheet);
+	}, (oError) => this.showError(oError));
+}
+```
+
+[`Library.load`](https://ui5.sap.com/#/api/sap.ui.core.Lib) exists since 1.118. Older versions use `sap.ui.getCore().loadLibrary()` with `{ async: true }`.
+
+### 16.6 Do not force a refresh or a re-rendering; let the binding update the screen
+
+A change in the model reaches the control through its binding. UI5 collects the changes and renders once. A forced update repeats this work, and it often hides the real error, such as a change made past the model API (6.3).
+
+```js
+// ✅ Reloads the one list that has changed
+this.byId("Orders").getBinding("items").refresh();
+
+// ❌ Reloads all data of the model and renders the whole view again
+this.getModel().refresh(true);
+this.getView().rerender();
+```
+
+- `rerender()` is [no longer recommended since 1.70](https://ui5.sap.com/#/api/sap.ui.core.Control). Rely on the invalidation that every setter triggers.
+- The V2 model [refreshes after its own changes](https://ui5.sap.com/#/api/sap.ui.model.odata.v2.ODataModel) (`refreshAfterChange`). Call `refresh` only for data that changed in another way, such as by a function import.
+
+---
 
 ## 17 Testing
 
-(to be written)
+### 17.1 Write unit tests for formatters, types and modules
+
+A formatter or a module without a view (4.3) needs no browser clicks and no service to be tested. These tests run in milliseconds and show the exact place of an error. UI5 uses [QUnit](https://ui5.sap.com/#/topic/09d145cd86ee4f8e9d08715f1b364c51) for them.
+
+```js
+// ✅ test/unit/model/OrderRules.qunit.js
+sap.ui.define([
+	"com/serhatmercan/model/OrderRules"
+], (OrderRules) => {
+	"use strict";
+
+	QUnit.module("OrderRules");
+
+	QUnit.test("reports an empty customer", (assert) => {
+		const aMissingFields = OrderRules.getMissingFields({ CustomerID: "", Quantity: 1 });
+
+		assert.deepEqual(aMissingFields, ["CustomerID"]);
+	});
+
+	QUnit.test("accepts a complete order", (assert) => {
+		const aMissingFields = OrderRules.getMissingFields({ CustomerID: "C1", Quantity: 1 });
+
+		assert.deepEqual(aMissingFields, []);
+	});
+});
+```
+
+- Test the edges: empty, `null`, zero, the largest value.
+- The name of the test says what is expected, not which method runs.
+- A bug gets a test first. The fix turns it green.
+- Code that cannot be tested without a view usually belongs in a module.
+
+> ⚠️ **VERSION-DEPENDENT: test starter.** Newer versions start QUnit and OPA5 tests through the [test starter](https://ui5.sap.com/#/topic/032be2cb2e1d4115af20862673bedcdb). The documentation of 1.120 does not contain it. Use a plain QUnit page there.
+
+This is a team rule.
+
+### 17.2 Cover the main user journeys with integration tests
+
+A unit test does not notice a wrong binding or a broken route. SAP recommends [OPA5 for integration tests](https://ui5.sap.com/#/topic/7cdee404cac441888539ed7bfe076e57). It is part of UI5, works with controls instead of HTML and waits for them on its own.
+
+```js
+// ✅ The journey reads like the user story
+opaTest("Should open an order from the list", (Given, When, Then) => {
+	Given.iStartMyUIComponent({
+		componentConfig: { name: "com.serhatmercan", manifest: true }
+	});
+
+	When.onTheOrderList.iPressTheFirstOrder();
+
+	Then.onTheOrderPage.iShouldSeeTheOrder();
+	Then.iTeardownMyApp();
+});
+
+// ✅ The page object knows the controls
+Opa5.createPageObjects({
+	onTheOrderPage: {
+		assertions: {
+			iShouldSeeTheOrder() {
+				return this.waitFor({
+					id: "OrderTitle",
+					viewName: "com.serhatmercan.view.Order",
+					success: () => Opa5.assert.ok(true, "The order is shown"),
+					errorMessage: "The order is not shown"
+				});
+			}
+		}
+	}
+});
+```
+
+- Test the few journeys that the business cannot do without: open, create, change, and the most important error.
+- Put the access to controls into [page objects](https://ui5.sap.com/#/topic/f2f843d375384d56bbf955a80ee66ab6). A changed view then changes one file.
+- Find controls by their stable ID (5.3), never by a CSS class or a generated ID.
+- Run the tests against a mock service (17.3). SAP [advises against OPA5 for end-to-end tests](https://ui5.sap.com/#/topic/2696ab50faad458f9b4027ec2f9b884d) with a real backend.
+
+wdi5 is the alternative. It drives a real browser from outside and also suits end-to-end tests. Choose one of the two for integration tests in a project.
+
+OPA5 as the standard and the choice of journeys are team rules.
+
+### 17.3 Test against a mock service with neutral data, never with business data
+
+A test against a shared system fails when somebody changes the data there. A mock service returns the same data every time and works without a connection.
+
+```js
+// ✅ localService/mockserver.js, for an OData V2 service
+init() {
+	const sPath = sap.ui.require.toUrl("com/serhatmercan/localService");
+	const oMockServer = new MockServer({
+		rootUri: "/sap/opu/odata/sap/ZSM_ORDER_SRV/"
+	});
+
+	oMockServer.simulate(`${sPath}/metadata.xml`, {
+		sMockdataBaseUrl: `${sPath}/mockdata`,
+		bGenerateMissingMockData: true
+	});
+	oMockServer.start();
+}
+```
+
+- The [`MockServer`](https://ui5.sap.com/#/topic/69d3cbd4150c4ffb884e788f7f60fd93) of UI5 supports only OData V2. For V4, the same page points to the mock functions of CAP Node.js.
+- Write the mock data yourself: "Customer 1", "Material A". Never export it from a system, not even from a test system. It can contain real names and prices.
+- Exclude `test/` and `localService/` from the deployment, as in [`DEPLOYMENT/ui5-deploy.yaml`](../DEPLOYMENT/ui5-deploy.yaml).
+
+The same rule for ABAP is [ABAPGuide Rule 10.8](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#108-isolate-database-access-with-the-abap-sql-and-cds-test-double-frameworks-never-use-real-data).
+
+The neutral data is a team rule.
+
+---
 
 ## 18 Custom Controls
 
-(to be written)
+### 18.1 Write a custom control only when no standard control or composition fits, and use only the public API of the parent
+
+A custom control has no maintenance by SAP. Keyboard handling, screen reader support, themes and right-to-left languages become your task.
+
+Try these steps first:
+
+1. A standard control with other properties.
+2. Several standard controls in a fragment (5.5).
+3. A standard control with an own formatter or type (6.4, 6.5).
+
+When you extend an existing control:
+
+- Call only methods that the API Reference lists as public or protected. A member with `_` can [disappear with any update](https://ui5.sap.com/#/topic/91f087396f4d1014b6dd926db0e91070).
+- Call the method of the parent when you override a hook such as `init`, `exit` or `onAfterRendering`.
+- Do not rely on the HTML that the parent renders (1.4).
+- Release in `exit` what the control has created.
+
+A control that several apps use belongs in [a library](https://ui5.sap.com/#/topic/8dcab0011d274051808f959800cabf9f).
+
+[`CUSTOMCONTROL/Table.js`](../CUSTOMCONTROL/Table.js) extends `sap.m.Table` for pasting from a spreadsheet. It reads the private member `_$input` and therefore also shows the risk: check it again after each UI5 update.
+
+The order of the steps is a team rule.
+
+### 18.2 Render through the current renderer API, which escapes text
+
+The renderer describes the HTML step by step. SAP says that [all new code should use only the new API](https://ui5.sap.com/#/topic/c9ab34570cc14ea5ab72a6d1a4a03e3f). Its method `text` escapes the value, while the old `write` puts a string into the page as it is.
+
+```js
+// ✅ control/StockLevel.js
+sap.ui.define([
+	"sap/ui/core/Control"
+], (Control) => {
+	"use strict";
+
+	return Control.extend("com.serhatmercan.control.StockLevel", {
+
+		metadata: {
+			properties: {
+				text: { type: "string", defaultValue: "" }
+			}
+		},
+
+		renderer: {
+			apiVersion: 2,
+
+			render(oRm, oControl) {
+				oRm.openStart("div", oControl);
+				oRm.class("zsmStockLevel");
+				oRm.openEnd();
+				oRm.text(oControl.getText());
+				oRm.close("div");
+			}
+		}
+
+	});
+});
+
+// ❌ Deprecated, and a script in the text runs
+render(oRm, oControl) {
+	oRm.write("<div");
+	oRm.writeControlData(oControl);
+	oRm.write(`>${oControl.getText()}</div>`);
+}
+```
+
+- Pass the control to the first `openStart`. UI5 then writes the ID and connects the element with the control.
+- A control has exactly one root element.
+- Set `apiVersion: 2` only when the renderer fulfils [its contract](https://ui5.sap.com/#/api/sap.ui.core.RenderManager). The setting is not inherited, so each subclass sets it again.
+- Never mix the two APIs in one renderer.
+- `unsafeHtml` does not escape. Use it only with sanitized HTML (13.3).
+
+The new methods exist [since 1.67](https://ui5.sap.com/#/api/sap.ui.core.RenderManager), and `write` is deprecated since 1.92.
+
+---
 
 ## 19 Quality Gates, Deployment and AI Assistance
 
-(to be written)
+### 19.1 Release nothing that fails the syntax check, the linters or the tests
+
+A tool finds in seconds what a reviewer overlooks. The reviewer then has time for the questions that no tool answers.
+
+| Gate | Finds |
+|---|---|
+| Syntax check of JavaScript, XML and JSON | Files that cannot load at all |
+| ESLint with the rules of the team | Unused variables, missing `const`, unreachable code |
+| [UI5 linter](https://ui5.sap.com/#/topic/b72ccb50eda94ac9b9be454a03ca4213) | Deprecated APIs and global names (1.2, 3.1) |
+| Unit and integration tests (section 17) | Broken logic and broken journeys |
+| [Support Assistant](https://ui5.sap.com/#/topic/57ccd7d7103640e3a187ed55e1d2c163) | Problems at runtime, such as missing labels (12.1) |
+
+- Run the first four automatically on every change. The Support Assistant needs the running app; use it before each release.
+- Fix a finding or suppress it in one place with a reason. Do not switch a rule off for the whole project to get rid of one line.
+
+The same gate for ABAP is [ABAPGuide Rule 13.1](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#131-release-nothing-that-fails-the-syntax-check-abap-unit-or-atc-with-the-team-check-variant).
+
+This is a team rule.
+
+### 19.2 Claim a check only after it ran, and record it without system data
+
+"Tested" without a version and a scope is worth nothing to the next reader. A wrong claim is worse than none, because nobody looks again.
+
+- ✅ "Opened in SAPUI5 1.148, Chrome, with mock data. Create and delete work."
+- ✅ "Syntax check passed. Not run in an app."
+- ❌ "Should work." "Tested on the development system."
+
+Write down the UI5 version, the kind of check and the result. Leave out system IDs, hosts, users and screenshots with data (13.7).
+
+In UIGuide, the record is the "Review status" section of the [`README.md`](../README.md#review-status). Reading a file is not the same as running it, and the section keeps the two apart.
+
+The same rule for ABAP is [ABAPGuide Rule 13.5](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#135-claim-a-check-in-the-guides-only-after-it-ran-and-record-it).
+
+This is a team rule.
+
+### 19.3 Keep credentials out of the deployment configuration; read them from the environment
+
+The deployment file is committed and everybody with access to the repository reads it. A password in it is known from that moment on, and it stays in the history (13.7).
+
+```yaml
+# ✅ ui5-deploy.yaml
+configuration:
+  target:
+    destination: EXAMPLE_DESTINATION
+  credentials:
+    username: env:UI5_USERNAME
+    password: env:UI5_PASSWORD
+```
+
+- The values come from the environment of the user or from the secret store of the pipeline.
+- A local `.env` file is listed in `.gitignore`. Commit only an example file without values.
+- Prefer a destination to a URL. The host then stays out of the file as well.
+- Use a technical user with the fewest rights for a pipeline, never the account of a person.
+
+The full file is [`DEPLOYMENT/ui5-deploy.yaml`](../DEPLOYMENT/ui5-deploy.yaml).
+
+This is a team rule.
+
+### 19.4 Treat `neo-app.json` as history; choose routing for the target BTP runtime
+
+> **Lifecycle:** `LEGACY / HISTORICAL REFERENCE`. `neo-app.json` belongs to the Neo environment of SAP BTP and to SAP Web IDE. Its counterpart in the Cloud Foundry environment is [`xs-app.json`](https://help.sap.com/docs/btp/sap-business-technology-platform/routing-configuration-file).
+
+SAP ends the Neo environment [on December 31, 2028](https://help.sap.com/docs/btp/migrating-from-neo-environment-to-multi-cloud-foundation-cloud-foundry-and-kyma/migrating-from-neo-environment-to-multi-cloud-foundation-cloud-foundry-and-kyma), subject to the terms of the contract. Its scenarios move to Cloud Foundry or Kyma.
+
+| Where the app runs | Who routes the requests |
+|---|---|
+| SAP BTP, Cloud Foundry | The application router, with `xs-app.json` and destinations |
+| ABAP system | The system itself; the app needs no routing file |
+| Local development | The proxy settings in `ui5.yaml`, never deployed |
+
+- Create no new `neo-app.json`.
+- The two files differ in their structure. Write the routes again instead of renaming the file.
+- Keep the service path in the manifest relative (3.3), so that only the routing file changes between the platforms.
+
+[`APPLICATION/neo-app.json`](../APPLICATION/neo-app.json) is kept to make old projects readable.
+
+### 19.5 Review generated UI code against a checklist of these rules
+
+Generated UI5 code looks right and often mixes versions: a deprecated call next to a new one, a property that does not exist, a V2 parameter on a V4 model. The person who accepts the code is responsible for it.
+
+| Check | Rule |
+|---|---|
+| Every control, property, event and method exists in the API Reference of your version | 1.1, 1.3 |
+| No deprecated API, no private member | 1.2, 1.4 |
+| Calls fit the OData version of the service | 1.5 |
+| No global `sap.*` name, no synchronous loading | 3.1, 3.2 |
+| Every `xmlns` prefix is declared, and the attributes are in order | 5.2, 5.4 |
+| Bindings instead of getters and setters | 6.1 |
+| Every request handles its error | 9.1 |
+| Every visible text is in i18n, and every input has a label | 10.1, 12.1 |
+| No HTML from strings, no host, no credentials | 13.2, 13.7 |
+
+The rules for working with an assistant are in the ABAPGuide and hold here too:
+
+- Accept nothing without a checklist: [ABAPGuide Rule 15.2](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#152-review-generated-abap-against-this-checklist-before-accepting-it).
+- Cite the rules by number in `CLAUDE.md` and similar files: [ABAPGuide Rule 15.1](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#151-cite-these-rules-by-number-in-claudemd-and-similar-instruction-files).
+- Name the target version in the prompt, here the UI5 version and the OData version: [ABAPGuide Rule 15.3](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#153-state-the-target-language-version-in-every-prompt-that-asks-for-code).
+- Ask what was not verified: [ABAPGuide Rule 15.4](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#154-ask-the-assistant-to-list-what-it-did-not-verify).
+- Paste no customer data: [ABAPGuide Rule 15.5](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#155-never-paste-customer-data-into-a-prompt).
+- Read the result back instead of trusting a success message: [ABAPGuide Rule 15.7](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#157-treat-a-tools-success-message-as-a-claim-read-back-the-result).
+
+This is a team rule.
+
+---
 
 ## 20 Example Project Profile
 
-(to be written)
+The rules leave some decisions to the project. Copy this table into the project's README and fill in the second column. The third column shows the example project in [`APPLICATION/`](../APPLICATION/).
+
+| Decision | Your project | Example: `APPLICATION/` |
+|---|---|---|
+| Minimum UI5 version (1.1) | `<version>` | 1.65.6 in the manifest; the code needs 1.118 (`Messaging`) |
+| Theme | `<theme>`; for new apps `sap_horizon` | Not set in the project; the runtime decides |
+| OData version (1.5) | `<V2 or V4>` | V2 |
+| Namespace (2.5) | `<namespace>` | `xxx`, a placeholder |
+| Path of the BaseController (4.1) | `<namespace>/controller/BaseController` | `xxx/controller/BaseController` |
+| Fixed files | `<files>` | `App.view.xml`; `App.controller.js` with message model and global busy logic; `Main.view.xml` |
+| BaseController helpers | `<methods by purpose>` | Models and navigation: `getModel`, `setModel`, `getRouter`, `onNavBack`. Texts: `getText`. Dialogs: `createDialog`. Collections: `setModelCollection`, `addModelCollectionItem`, `removeModelCollectionItem`, `getCollectionIndexFromEvent`, `onClearModel`. Messages: `getErrorMessage`, `onShowMessages`, `onFireToShowMessages`. Service calls: `onRead` and its variants, `onCreate`, `onUpdate`, `onDelete`, `onCallFunction`, `onSubmitChanges` |
+| Languages (10.3) | `<languages>`, default English | English |
+| Dialogs (5.7) | `<policy>` | `createDialog` for reused dialogs; the item dialog in `Object.controller.js` is created for each entry and destroyed |
+| Busy state (9.6) | `<control or global>` | Global indicator for all requests, a project decision |
+
+A deviation is allowed when it is written down with its reason:
+
+| Rule | Deviation | Reason |
+|---|---|---|
+| 2.3 | `onRead`, `onCreate`, `onCallFunction` and the other service helpers start with `on` | Existing apps call them by these names (4.7) |
+| 4.6 | `onFireToShowMessages` waits with `setTimeout` | Existing helper; new code opens the popover as in 9.3 |
+| `<number>` | `<what differs>` | `<why>` |
