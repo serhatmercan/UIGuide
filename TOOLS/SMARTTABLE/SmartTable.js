@@ -71,10 +71,17 @@ sap.ui.define([
 			const oExportSettings = oEvent?.getParameter("exportSettings");
 			const oBeginDate = oExportSettings.workbook?.columns?.find(oColumn => oColumn?.property === "BeginDate");
 
-			oExportSettings?.fileName = "Excel Test";
-			oExportSettings?.dataSource?.count = 1000;
+			if (oExportSettings) {
+				oExportSettings.fileName = "Excel Test";
 
-			oBeginDate?.type = "Date";
+				if (oExportSettings.dataSource) {
+					oExportSettings.dataSource.count = 1000;
+				}
+			}
+
+			if (oBeginDate) {
+				oBeginDate.type = "Date";
+			}
 		},
 
 		onBRT(oEvent) {
@@ -103,7 +110,9 @@ sap.ui.define([
 			const oBindingParams = oEvent.getParameter("bindingParams");
 			const oTable = oEvent.getSource();
 
-			oBindingParams?.events = {
+			if (!oBindingParams) return;
+
+			oBindingParams.events = {
 				dataReceived: () => {
 					setTimeout(() => {
 						this.setTableColor(oTable);
@@ -153,8 +162,8 @@ sap.ui.define([
 				new Filter("Statu", FilterOperator.EQ, "X")
 			];
 
-			oSmartTable?.getBinding("items")?.filter(aFilters); // Grid
-			oSmartTable?.getBinding("rows")?.filter(aFilters); // Responsive
+			oSmartTable?.getBinding("items")?.filter(aFilters); // Responsive
+			oSmartTable?.getBinding("rows")?.filter(aFilters); // Grid
 		},
 
 		onInitST() {
@@ -176,7 +185,11 @@ sap.ui.define([
 		},
 
 		onSetTableContent(oTable) {
-			oEvent?.getParameter("bindingParams")?.events = {
+			const oBindingParams = oEvent?.getParameter("bindingParams");
+
+			if (!oBindingParams) return;
+
+			oBindingParams.events = {
 				dataReceived: () => {
 					setTimeout(() => this.setTableContent(oTable));
 				}
@@ -260,8 +273,8 @@ sap.ui.define([
 
 			oSmartTable?.clearSelection();
 			oSmartTable?.removeSelections();
-			oSmartTable?.getBinding("items")?.refresh(true);	// Grid
-			oSmartTable?.getBinding("rows")?.refresh(true);	// Responsive
+			oSmartTable?.getBinding("items")?.refresh(true);	// Responsive
+			oSmartTable?.getBinding("rows")?.refresh(true);	// Grid
 
 			this.byId("ST")?.rebindTable();
 		},
