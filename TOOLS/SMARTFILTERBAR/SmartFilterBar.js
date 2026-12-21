@@ -143,7 +143,7 @@ sap.ui.define([
 
 			this.onReadQuery("/...Set", aFilters, this.getModel())
 				.then(oData => oViewModel.setProperty("/Items", oData.results))
-				.catch(() => { })
+				.catch(oError => this.showError(oError))
 				.finally(() => { });
 		},
 
