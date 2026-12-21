@@ -14,6 +14,7 @@ sap.ui.define([
 ], (BaseController, HTML, Filter, FilterOperator, JSONModel, Button, Dialog, MessageToast, UploadCollectionParameter, PDFViewer, encodeXML, openWindow) => {
 	"use strict";
 
+	// Legacy Pattern: sap.m.UploadCollectionParameter (deprecated since 1.88, "the concept has been discarded") — the API Reference names no replacement, see UI Rule 1.2
 	return BaseController.extend("com.serhatmercan.Controller", {
 
 		/* ================= */

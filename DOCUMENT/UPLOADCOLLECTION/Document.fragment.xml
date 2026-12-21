@@ -1,6 +1,7 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
     <Dialog title="{i18n>uploadFile}" afterClose="onCloseDocument">
         <content>
+            <!-- Legacy Pattern: sap.m.UploadCollection, UploadCollectionItem (deprecated since 1.88) — use sap.m.plugins.UploadSetwithTable (sap.m.upload.UploadSet is deprecated since 1.129), see UI Rule 1.2 -->
             <UploadCollection id="DocumentUC" items="{/DocumentSet}" uploadUrl="{model>/DocumentUrl}" beforeUploadStarts="onBUSDocument" change="onUCDocument" fileDeleted="onFDDocument" selectionChange="onSCDocument">
                 <items>
                     <UploadCollectionItem documentId="{DocumentID}" fileName="{Filename}" mimeType="{Mimetype}" url="{Url}" press="onPressUCI" />
