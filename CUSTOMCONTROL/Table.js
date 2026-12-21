@@ -4,7 +4,7 @@ sap.ui.define([
     "sap/m/TableRenderer"
 ], (formatter, Table, TableRenderer) => {
 
-    return Table.extend("com.sm.utils.Table", {
+    return Table.extend("com.serhatmercan.utils.Table", {
 
         formatter: formatter,
 
