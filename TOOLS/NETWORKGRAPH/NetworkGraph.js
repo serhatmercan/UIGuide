@@ -27,6 +27,7 @@ sap.ui.define([
 						{ "From": "MJOHNSON", "To": "JTAYLOR" },
 						{ "From": "LDAVIS", "To": "AMOORE" }
 					],
+					// Placeholder images, not shipped with this guide: put your own files under assets/
 					"Nodes": [
 						{
 							"ID": "ORG", "Title": "Example Corp", "Attributes": [{ "Label": 7, "Value": "Company" }],
