@@ -8,7 +8,12 @@ const sLanguageII = jQuery.sap.getUriParameters().get("sap-language");
 Core.getConfiguration().setLanguage("TR"); // => "EN"
 
 // Clear Local Storage: App.controller.js / onInit()
-sap.ushell.Container.attachLogoutEvent(() => { localStorage.clear() });
+// UI Rule 13.7: remove only the app's own keys; localStorage.clear() also deletes the data of other apps on the same host
+sap.ushell.Container.attachLogoutEvent(() => {
+    Object.keys(localStorage)
+        .filter(sKey => sKey.startsWith("com.serhatmercan."))
+        .forEach(sKey => localStorage.removeItem(sKey));
+});
 
 // Country Code From API
 // 🔐 An IP geolocation call sends the user's IP address to a third party: use one only with consent and a privacy review. The endpoint is a placeholder.
