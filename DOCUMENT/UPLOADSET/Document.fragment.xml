@@ -5,6 +5,7 @@
 >
     <Dialog title="{i18n>document}">
         <content>
+            <!-- Legacy Pattern: sap.m.upload.UploadSet, UploadSetItem (deprecated since 1.129) — use sap.m.plugins.UploadSetwithTable and sap.m.upload.UploadItem, see UI Rule 1.2 -->
             <upload:UploadSet
                 id="DocumentUS"
                 items="{model>/Documents}"
