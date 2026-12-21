@@ -54,7 +54,7 @@ sap.ui.define([
 				const oData = await this.onCallFunction("/...Set", sMethod, this.getModel(), oURLParameters);
 				const sID = oData.GetData.ID;
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			}
 			finally {
 				this.onFireToShowMessages();
@@ -72,7 +72,7 @@ sap.ui.define([
 				const oData = await this.onCallFunction("/...", sMethod, this.getModel(), oURLParameters);
 				const sID = oData.GetData.ID;
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
@@ -177,7 +177,7 @@ sap.ui.define([
 			try {
 				await this.onDelete(oKey, oModel);
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
@@ -192,7 +192,7 @@ sap.ui.define([
 			try {
 				await this.onRead(oKey, oModel);
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
@@ -212,7 +212,7 @@ sap.ui.define([
 				const aItems = oData.Items.results;
 				const aValues = oData.Values.results;
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
@@ -233,7 +233,7 @@ sap.ui.define([
 				// oData.results[0].Items.results
 				// oData.results[0].Values.results,
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
@@ -256,7 +256,7 @@ sap.ui.define([
 				await this.onReadQuery("/...Set", aFilters, this.getModel());
 				// oData.results[0];
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
@@ -264,7 +264,7 @@ sap.ui.define([
 			try {
 				await this.onReadQuery("/...Set/$count", [], this.getModel());
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
@@ -286,7 +286,7 @@ sap.ui.define([
 					this.onReadQuery("/...Set", aFilters, oModel)
 				]);
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
@@ -294,7 +294,7 @@ sap.ui.define([
 			try {
 				await this.onReadExpanded("/...Set", aFilters, oExpand, oModel);
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
@@ -317,7 +317,7 @@ sap.ui.define([
 								await this.onSubmitChanges(oModel);
 								oModel.resetChanges();
 							} catch (oError) {
-								// Handle Error
+								this.showError(oError);
 							} finally {
 								this.onFireToShowMessages();
 							}
@@ -337,7 +337,7 @@ sap.ui.define([
 			try {
 				await this.onUpdate(oKey, oData, oModel);
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				this.onFireToShowMessages();
 			}
