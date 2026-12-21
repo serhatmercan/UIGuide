@@ -1,4 +1,5 @@
 <mvc:View controllerName="com.serhatmercan.controller.Main" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m">
+	<!-- Legacy Pattern: sap.m.MessagePage (deprecated since 1.112) — use sap.m.IllustratedMessage, see UI Rule 14.3 -->
 	<MessagePage description="{i18n>description}" icon="sap-icon://multiple-radar-chart" text="{i18n>text}"/>
 </mvc:View> 
 <!-- MESSAGE PAGE - ATTRIBUTES -->
