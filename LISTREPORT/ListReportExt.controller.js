@@ -9,6 +9,8 @@ sap.ui.define([
 ], (Button, ButtonType, MessageBox, MessageToast, Spreadsheet, Filter, FilterOperator) => {
 	"use strict";
 
+	// Legacy Pattern: sap.ui.controller() (deprecated since 1.56) — use Controller.extend(), see UI Rule 1.2
+	// Legacy Pattern: sap.ui.getCore().getMessageManager() (deprecated since 1.118) — use sap/ui/core/Messaging, see UI Rule 9.3
 	return sap.ui.controller("com.serhatmercan.ext.controller.ListReportExt", {
 
 		/* ================= */
@@ -152,6 +154,7 @@ sap.ui.define([
 		onInit() {
 			// HeaderSet: Main Entity
 			// Items: Association Name
+			// Legacy Pattern: sap.ui.getCore().byId() (deprecated since 1.119) — use this.byId() or Element.getElementById(), see UI Rule 1.2
 			const oItemTable = sap.ui.getCore().byId(
 				"com.serhatmercan.listreport::sap.suite.ui.generic.template.ObjectPage.view.Details::HeaderSet--Items::com.sap.vocabularies.UI.v1.LineItem::responsiveTable"
 			);
@@ -228,6 +231,7 @@ sap.ui.define([
 				return;
 			}
 
+			// Legacy Pattern: getService("CrossApplicationNavigation") (deprecated since 1.120) — use getServiceAsync("Navigation"), see UI Rule 14.4
 			sap.ushell.Container.getService("CrossApplicationNavigation").toExternal({
 				target: {
 					semanticObject: "SM_FIORI_APP",
@@ -264,6 +268,7 @@ sap.ui.define([
 				this.oMessagePopover = new sap.m.MessagePopover({
 					items: {
 						path: "message>/",
+						// Legacy Pattern: sap.m.MessagePopoverItem (deprecated since 1.46) — use sap.m.MessageItem, see UI Rule 9.3
 						template: new sap.m.MessagePopoverItem({
 							description: "{message>description}",
 							type: "{message>type}",
