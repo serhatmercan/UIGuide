@@ -1,7 +1,8 @@
 sap.ui.define([
 	"com/serhatmercan/controller/BaseController",
-	"sap/ui/model/json/JSONModel"
-], (BaseController, JSONModel) => {
+	"sap/ui/model/json/JSONModel",
+	"sap/m/MessageToast"
+], (BaseController, JSONModel, MessageToast) => {
 	"use strict";
 
 	return BaseController.extend("com.serhatmercan.Controller", {
