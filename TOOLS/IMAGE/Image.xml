@@ -1,5 +1,7 @@
 <core:FragmentDefinition xmlns:core="sap.ui.core" xmlns="sap.m">
+    <!-- Placeholder images, not shipped with this guide: put your own files under assets/ -->
     <Image src="../assets/Photo.png"/>
+    <Image alt="{i18n>photoAlt}" decorative="false" src="../assets/Photo.png" />
     <Image src="/sap/opu/odata/sap/ZXX_SRV/DocumentSet(Value='{model>Value}')/$value" />
     <Image src="{ path: '', formatter: '.formatter.getImage' }" tooltip="X" />
 </core:FragmentDefinition>
