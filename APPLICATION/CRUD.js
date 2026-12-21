@@ -1,7 +1,6 @@
 sap.ui.define([
 	"com/serhatmercan/controller/BaseController",
 	"sap/m/MessageBox",
-	"sap/m/MessageToast",
 	"sap/ui/core/message/Message",
 	"sap/ui/core/Messaging",
 	"sap/ui/model/Filter",
@@ -9,7 +8,7 @@ sap.ui.define([
 	"sap/ui/model/FilterType",
 	"sap/ui/model/Sorter",
 	"sap/ui/model/json/JSONModel"
-], (BaseController, MessageBox, MessageToast, Message, Messaging, Filter, FilterOperator, FilterType, Sorter, JSONModel) => {
+], (BaseController, MessageBox, Message, Messaging, Filter, FilterOperator, FilterType, Sorter, JSONModel) => {
 	"use strict";
 
 	// Portable snippet — intentionally uses the author's personal com.serhatmercan
@@ -56,11 +55,10 @@ sap.ui.define([
 			try {
 				const oData = await this.onCallFunction("/...Set", sMethod, this.getModel(), oURLParameters);
 				const sID = oData.GetData.ID;
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			}
-			finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -74,10 +72,10 @@ sap.ui.define([
 			try {
 				const oData = await this.onCallFunction("/...", sMethod, this.getModel(), oURLParameters);
 				const sID = oData.GetData.ID;
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -141,7 +139,7 @@ sap.ui.define([
 						aMessages.forEach(oMessage => oMessage.setPersistent(true));
 
 						if (aMessages.some(oMessage => oMessage.type === "Error")) {
-							MessageToast.show(this.getText("errorOccurred"));
+							this.showError();
 							return;
 						}
 
@@ -154,10 +152,10 @@ sap.ui.define([
 								})
 							);
 						});
+
+						this.onFireToShowMessages();
 					} catch (oError) {
 						this.showError(oError);
-					} finally {
-						this.onFireToShowMessages();
 					}
 				}
 			};
@@ -190,10 +188,10 @@ sap.ui.define([
 
 			try {
 				await this.onDelete(oKey, oModel);
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -205,10 +203,10 @@ sap.ui.define([
 
 			try {
 				await this.onRead(oKey, oModel);
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -225,10 +223,10 @@ sap.ui.define([
 				const oData = await this.onReadAssociation(sPath, oExpand, oModel);
 				const aItems = oData.Items.results;
 				const aValues = oData.Values.results;
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -246,10 +244,10 @@ sap.ui.define([
 				// oData.results[0];
 				// oData.results[0].Items.results
 				// oData.results[0].Values.results,
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -269,18 +267,18 @@ sap.ui.define([
 			try {
 				const oData = await this.onReadQuery("/...Set", aFilters, this.getModel());
 				// oData.results[0];
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 
 			try {
 				const oData = await this.onReadQuery("/...Set/$count", [], this.getModel());
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -297,10 +295,10 @@ sap.ui.define([
 			try {
 				const oData = await this.onReadQueryAsyncSorters("/...Set", aFilters, bAsync, aSorters, this.getModel())
 				// oData.results[0];
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -326,10 +324,10 @@ sap.ui.define([
 					iSkip += iBatchSize;
 					bFetchMore = aBatchResults?.length >= iBatchSize;
 				}
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -348,18 +346,18 @@ sap.ui.define([
 					this.onReadExpanded("/...Set", aFilters, oExpand, oModel),
 					this.onReadQuery("/...Set", aFilters, oModel)
 				]);
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 
 			try {
 				await this.onReadExpanded("/...Set", aFilters, oExpand, oModel);
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		},
 
@@ -379,10 +377,10 @@ sap.ui.define([
 							try {
 								await this.onSubmitChanges(oModel);
 								oModel.resetChanges();
+
+								this.onFireToShowMessages();
 							} catch (oError) {
 								this.showError(oError);
-							} finally {
-								this.onFireToShowMessages();
 							}
 						}
 					}
@@ -399,10 +397,10 @@ sap.ui.define([
 
 			try {
 				await this.onUpdate(oKey, oData, oModel);
+
+				this.onFireToShowMessages();
 			} catch (oError) {
 				this.showError(oError);
-			} finally {
-				this.onFireToShowMessages();
 			}
 		}
 
