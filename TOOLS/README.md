@@ -66,7 +66,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | MENUBUTTON | MenuButton | sap.m | x,j | C | |
 | MESSAGEBOX | MessageBox | sap.m (static API) | j | C | JS-only |
 | MESSAGEPAGE | MessagePage | sap.m | x,i | C | Phase 2: `sap.m.MessagePage` labeled legacy, deprecated since 1.112 (`2501dfa`) |
-| MESSAGEPOPOVER | MessagePopover | sap.m | x,j,i | A | reviewed; Turkish i18n string translated, legacy getMessageManager() labeled, addDialog() noted as pairing with a dialog created elsewhere; Phase 2: `MessageItem` instead of `MessagePopoverItem` (`3ac7960`) |
+| MESSAGEPOPOVER | MessagePopover | sap.m | x,j,i | A | reviewed; Turkish i18n string translated, legacy getMessageManager() labeled, addDialog() noted as pairing with a dialog created elsewhere; Phase 2: `MessageItem` instead of `MessagePopoverItem` (`3ac7960`); shared BaseController required by its full module path (`ab9e1f8`) |
 | MESSAGESTRIP | MessageStrip | sap.m | x | C | |
 | MESSAGETOAST | MessageToast | sap.m (static API) | j | C | JS-only |
 | MICROCHART-BULLET | BulletMicroChart | sap.suite.ui.microchart | x | C | |
@@ -85,7 +85,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | OVERFLOWTOOLBAR | OverflowToolbar | sap.m | x | C | |
 | PAGE | Page | sap.m | x,j | C | Phase 2: deprecated APIs labeled (`663f2b1`) |
 | PANEL | Panel | sap.m | x,j | C | |
-| PLANNINGCALENDAR | PlanningCalendar | sap.m / sap.ui.unified | x,j | A | fragments/dialog + controller; Phase 2: deprecated APIs labeled (`4afb530`) |
+| PLANNINGCALENDAR | PlanningCalendar | sap.m / sap.ui.unified | x,j | A | fragments/dialog + controller; Phase 2: deprecated APIs labeled (`4afb530`); shared BaseController required by its full module path (`02d4f34`) |
 | POPOVER | Popover | sap.m / sap.ui.comp | x,j | A | live root only declares smartForm/smartTable; commented CONTENT block also references `smartField:` without declaring it — doc-only, not live XML; Phase 2: deprecated APIs labeled (`e7e31d9`) |
 | PROCESSFLOW | ProcessFlow | sap.suite.ui.commons | x,j | C | Phase 2: deprecated APIs labeled (`86fea49`) |
 | PROGRESSINDICATOR | ProgressIndicator | sap.m | x | C | |
@@ -99,7 +99,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | SELECT | Select | sap.m | x,j | C | |
 | SELECTDIALOG | SelectDialog | sap.m | x,j,other | C | includes a .png; Phase 2: deprecated APIs labeled (`25b8c09`) |
 | SEMANTICDETAILPAGE | SemanticPage (detail) | sap.m.semantic | x,j | C | |
-| SEMANTICMASTERPAGE | SemanticPage (master) + split menu | sap.m | x,j,m | A | App + Menu controller/view pairs, Manifest.json, Menu.json; Phase 2: deprecated APIs labeled (`371cafb`) |
+| SEMANTICMASTERPAGE | SemanticPage (master) + split menu | sap.m | x,j,m | A | App + Menu controller/view pairs, Manifest.json, Menu.json; Phase 2: deprecated APIs labeled (`371cafb`); shared BaseController required by its full module path (`6fbe31f`) |
 | SEMANTICPAGE - F | SemanticPage | sap.f.semantic | x,j | C | fixed: `mvc:View` and `core:Fragment` used but `xmlns:mvc`/`xmlns:core` were never declared |
 | SEMANTICPAGE - M | SemanticPage | sap.m.semantic | x,j | C | Phase 2: deprecated APIs labeled (`b80841a`) |
 | SEMANTICPAGEMD | SemanticPage (master-detail) | sap.m.semantic | x,j,m | C | includes Menu.json; Phase 2: deprecated APIs labeled (`51ddd65`) |
@@ -113,7 +113,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | SMARTFORM | SmartForm | sap.ui.comp.smartform | x,j | C | commented GROUP ELEMENT examples use lowercase `smartform:`/`smartfield:` inconsistently vs. the live `smartForm:`/`smartField:` — doc-only, not live XML |
 | SMARTMULTIINPUT | SmartMultiInput | sap.ui.comp.smartmultiinput | x,j | C | fixed: live `<smartMultiInput:SmartMultiInput>` used without declaring `xmlns:smartMultiInput` — broken XML |
 | SMARTTABLE | SmartTable | sap.ui.comp.smarttable / sap.ui.table | x,j | C | Phase 2: optional-chaining assignments replaced (`3258dbd`); event passed to `onSetTableContent` (`7816a47`); deprecated APIs labeled (`1951b33`) |
-| SPLITAPP | SplitApp | sap.m | x,j | C | Phase 2: deprecated APIs labeled (`75692f0`) |
+| SPLITAPP | SplitApp | sap.m | x,j | C | Phase 2: deprecated APIs labeled (`75692f0`); shared BaseController required by its full module path (`3b20a36`) |
 | SPLITTER | Splitter (+ sap.ui.table.Table) | sap.ui.layout | x | C | bare snippet, no wrapper; added missing `xmlns:ui="sap.ui.table"` to the documentation comment (the `ui:Table` prefix used below it wasn't documented) |
 | SPREADSHEET | Spreadsheet (export) | sap.ui.export | x,j | C | Phase 2: optional-chaining assignment replaced (`496a5e2`) |
 | STEPINPUT | StepInput | sap.m | x | C | |
@@ -123,7 +123,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | TEMPLATE | generic controller/view scaffold | sap.m | x,j | A | starting-point template, not a specific control |
 | TEXT | Text | sap.m | x,j | C | |
 | TEXTAREA | TextArea | sap.m | x | C | |
-| TILECONTAINER | TileContainer | sap.m (implicit, no wrapper) | x,j | C | bare snippet, no wrapper; matches OBJECTHEADER/TOOLBAR pattern; Phase 2: deprecated APIs labeled (`8085ee0`) |
+| TILECONTAINER | TileContainer | sap.m (implicit, no wrapper) | x,j | C | bare snippet, no wrapper; matches OBJECTHEADER/TOOLBAR pattern; Phase 2: deprecated APIs labeled (`8085ee0`); shared BaseController required by its full module path (`0b2dc6a`) |
 | TILECONTENT | TileContent | sap.m | x | C | |
 | TIME | Time input helpers | sap.m | x | C | |
 | TIMEPICKER | TimePicker | sap.m | x,j | C | |
