@@ -1,8 +1,9 @@
 sap.ui.define([
 	"com/serhatmercan/controller/BaseController",
 	"sap/ui/model/json/JSONModel",
-	"sap/m/MessageToast"
-], (BaseController, JSONModel, MessageToast) => {
+	"sap/m/MessageToast",
+	"sap/base/security/encodeXML"
+], (BaseController, JSONModel, MessageToast, encodeXML) => {
 	"use strict";
 
 	return BaseController.extend("com.serhatmercan.Controller", {
@@ -54,12 +55,16 @@ sap.ui.define([
 				ID: "X"
 			});
 			const sURL = `${oModel.sServiceUrl}${sPath}`;
-			const oLoadEvent = "sap.ui.getCore().getEventBus().publish('com.serhatmercan', 'PDFLoaded')";
-			const sEncodedURL = jQuery.sap.encodeHTML(sURL + "/$value");
-			const sEncodedLoadEvent = jQuery.sap.encodeHTML(oLoadEvent);
-			const sSource = `<iframe name='PDF' src='${sEncodedURL}' onLoad='${sEncodedLoadEvent}' width='100%' height='99%' type='application/pdf'/>`;
+			const oFrameHtml = sap.ui.core.Fragment.byId("Dialog", "idIFrame");
 
-			sap.ui.core.Fragment.byId("Dialog", "idIFrame").setContent(sSource);
+			// UI Rules 13.2, 13.4: auto-print needs a same-origin <iframe>, which sap.m.PDFViewer does not offer;
+			// every value is encoded, and the load handler is attached in code instead of an inline onLoad
+			oFrameHtml.attachEventOnce("afterRendering", () => {
+				oFrameHtml.getDomRef()?.addEventListener("load", () => {
+					sap.ui.getCore().getEventBus().publish("com.serhatmercan", "PDFLoaded");
+				}, { once: true });
+			});
+			oFrameHtml.setContent(`<iframe name="PDF" src="${encodeXML(sURL + "/$value")}" width="100%" height="99%"></iframe>`);
 
 			this.oPDFViewer.open();
 		},
@@ -69,7 +74,7 @@ sap.ui.define([
 		/* ================ */
 
 		pdfLoaded() {
-			const oFrame = window.frames.pastelLabelPdf;
+			const oFrame = window.frames.PDF;
 
 			try {
 				oFrame.focus();
