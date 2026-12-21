@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+	<edmx:DataServices>
+		<Schema Namespace="com.serhatmercan.orders" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+			<EntityType Name="Order">
+				<Key>
+					<PropertyRef Name="OrderID" />
+				</Key>
+				<Property Name="OrderID" Type="Edm.String" MaxLength="10" Nullable="false" />
+				<Property Name="CustomerName" Type="Edm.String" MaxLength="40" Nullable="false" />
+				<Property Name="OrderDate" Type="Edm.Date" />
+				<Property Name="Status" Type="Edm.String" MaxLength="1" />
+				<Property Name="NetAmount" Type="Edm.Decimal" Precision="15" Scale="2" />
+				<Property Name="Currency" Type="Edm.String" MaxLength="3" />
+				<Property Name="Comment" Type="Edm.String" MaxLength="255" />
+				<NavigationProperty Name="Items" Type="Collection(com.serhatmercan.orders.Item)" Partner="Order" />
+			</EntityType>
+			<EntityType Name="Item">
+				<Key>
+					<PropertyRef Name="OrderID" />
+					<PropertyRef Name="ItemID" />
+				</Key>
+				<Property Name="OrderID" Type="Edm.String" MaxLength="10" Nullable="false" />
+				<Property Name="ItemID" Type="Edm.String" MaxLength="6" Nullable="false" />
+				<Property Name="Product" Type="Edm.String" MaxLength="40" />
+				<Property Name="Quantity" Type="Edm.Decimal" Precision="13" Scale="3" />
+				<Property Name="Unit" Type="Edm.String" MaxLength="3" />
+				<NavigationProperty Name="Order" Type="com.serhatmercan.orders.Order" Nullable="false" Partner="Items">
+					<ReferentialConstraint Property="OrderID" ReferencedProperty="OrderID" />
+				</NavigationProperty>
+			</EntityType>
+			<Action Name="Approve" IsBound="true">
+				<Parameter Name="_it" Type="com.serhatmercan.orders.Order" Nullable="false" />
+				<Parameter Name="Comment" Type="Edm.String" MaxLength="255" />
+				<ReturnType Type="com.serhatmercan.orders.Order" Nullable="false" />
+			</Action>
+			<EntityContainer Name="EntityContainer">
+				<EntitySet Name="Orders" EntityType="com.serhatmercan.orders.Order">
+					<NavigationPropertyBinding Path="Items" Target="Items" />
+				</EntitySet>
+				<EntitySet Name="Items" EntityType="com.serhatmercan.orders.Item">
+					<NavigationPropertyBinding Path="Order" Target="Orders" />
+				</EntitySet>
+			</EntityContainer>
+		</Schema>
+	</edmx:DataServices>
+</edmx:Edmx>

@@ -1,0 +1,5 @@
+[
+	{ "OrderID": "1000000001", "CustomerName": "Customer 1", "OrderDate": "2026-11-02", "Status": "N", "NetAmount": "1250.00", "Currency": "EUR", "Comment": "" },
+	{ "OrderID": "1000000002", "CustomerName": "Customer 2", "OrderDate": "2026-11-15", "Status": "A", "NetAmount": "480.50", "Currency": "EUR", "Comment": "Approved" },
+	{ "OrderID": "1000000003", "CustomerName": "Customer 3", "OrderDate": "2026-12-01", "Status": "N", "NetAmount": "99.90", "Currency": "USD", "Comment": "" }
+]
