@@ -15,9 +15,10 @@ sap.ui.define([
 	"sap/ui/model/Filter",
 	"sap/ui/model/FilterOperator",
 	"sap/ui/model/json/JSONModel",
-	"sap/ui/model/Sorter"
+	"sap/ui/model/Sorter",
+	"sap/ui/util/openWindow"
 ], (BaseController, CheckBox, Column, ColumnListItem, Input, Label, MobileLibrary, ObjectIdentifier, ObjectNumber, ObjectStatus, Table, Text, CoreLibrary, Filter, FilterOperator,
-	JSONModel, Sorter) => {
+	JSONModel, Sorter, openWindow) => {
 	"use strict";
 
 	const { URLHelper } = MobileLibrary;
@@ -155,7 +156,8 @@ sap.ui.define([
 			const sFilter = "?$filter=ID eq 'X'";
 			const sUrlParameters = "$format=xlsx&$select=ID,Value,Text";
 
-			window.open(`${sDownloadUrl}${sFilter}&${sUrlParameters}`);
+			// UI Rule 13.6: the URL comes from the app's own binding, so openWindow needs no allow list
+			openWindow(`${sDownloadUrl}${sFilter}&${sUrlParameters}`, "_blank");
 		},
 
 		onDownloadExcelII() {
@@ -359,6 +361,7 @@ sap.ui.define([
 			const oBindingContext = this.getView().getBindingContext();
 
 			if (oBindingContext) {
+				// Legacy Pattern: deleteCreatedEntry() (deprecated since 1.95.0) — use resetChanges([sPath], undefined, true), see UI Rule 1.2
 				this.getModel().deleteCreatedEntry(oBindingContext);
 			}
 		},
