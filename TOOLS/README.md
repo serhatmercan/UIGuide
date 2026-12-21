@@ -39,9 +39,9 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | FILEUPLOADER | FileUploader | sap.m / sap.ui.unified | x,j | C | Phase 2: upload token from `securityTokenAvailable` (`4cfc133`) |
 | FILTERBAR | FilterBar | sap.ui.comp.filterbar | x,j | C | |
 | FLEXBOX | FlexBox | sap.m | x,j | C | includes a Detail.fragment.xml |
-| FLEXIBLECOLUMNLAYOUT | FlexibleColumnLayout | sap.f / sap.uxap | x,j,m | A | full mini-app: Main/Detail/DetailX controllers+views, manifest.json, model.json, fragments/; Phase 2: deprecated APIs labeled (`70b7982`) |
+| FLEXIBLECOLUMNLAYOUT | FlexibleColumnLayout | sap.f / sap.uxap | x,j,m | A | full mini-app: Main/Detail/DetailX controllers+views, manifest.json, model.json, fragments/; Phase 2: deprecated APIs labeled (`70b7982`); read errors shown with `showError` (`988bfb6`) |
 | FORM | Form | sap.ui.layout.form | x | C | |
-| FORMATTEDTEXT | FormattedText | sap.m | x | C | |
+| FORMATTEDTEXT | FormattedText | sap.m | x | C | Phase 2: `{Mesaj}` renamed to `{Message}` (`72c6b36`) |
 | FRAGMENT | Fragment (concept demo) | sap.ui.core | x | C | |
 | GANTTCHART | GanttChart | sap.gantt.simple | x,j,i | A | Formatter.js + GanttChart.js/xml + GanttChartDetail.xml + i18n |
 | GENERICTAG | GenericTag | sap.m | x | C | |
@@ -52,7 +52,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | GRIDTABLE - UI | sap.ui.table.Table (drag/drop) | sap.ui.table | x,j | C | reviewed; getDragControl() arg removed, undefined `formatter` in factory() flagged; Phase 2: deprecated APIs labeled (`95b9543`); `deleteCreatedEntry` replaced by `resetChanges` (`d6e69af`) |
 | HBOX | HBox | sap.m | x | C | |
 | HORIZONTALLAYOUT | HorizontalLayout | sap.ui.layout | x,j | C | Phase 2: URL checked before `openWindow` (`b2b8e44`) |
-| HTML | HTML control | sap.ui.core | x,j | C | Phase 2: `MessageToast` imported (`c4b7d68`); `<iframe>` source encoded, inline `onLoad` removed (`1f75ecc`); `EventBus` and `Fragment` required, `unsubscribe` with the same listener (`cf7a7a0`) |
+| HTML | HTML control | sap.ui.core | x,j | C | Phase 2: `MessageToast` imported (`c4b7d68`); `<iframe>` source encoded, inline `onLoad` removed (`1f75ecc`); `EventBus` and `Fragment` required, `unsubscribe` with the same listener (`cf7a7a0`); failed zoom logged (`ae89013`) |
 | ICON | Icon | sap.m | x | C | |
 | ICONTABBAR | IconTabBar | sap.m | x,j | C | |
 | ILLUSTRATEDMESSAGE | IllustratedMessage | sap.m | x,j | C | |
@@ -62,7 +62,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | LABEL | Label | sap.m | x | C | |
 | LINK | Link | sap.m | x,j | C | Phase 2: URL checked before `openWindow` (`3dd95c6`) |
 | LIST | List | sap.m | x,j | C | Phase 2: deprecated APIs labeled (`016f5f7`) |
-| LISTSELECTOR | ListSelector helper | sap.m (controller pattern) | j | C | JS-only; reviewed — noted undefined placeholder vars (oElementBinding, sBindingPath) are illustrative, not runnable as-is |
+| LISTSELECTOR | ListSelector helper | sap.m (controller pattern) | j | C | JS-only; reviewed — noted undefined placeholder vars (oElementBinding, sBindingPath) are illustrative, not runnable as-is; Phase 2: failed scroll logged (`6af6892`) |
 | MENUBUTTON | MenuButton | sap.m | x,j | C | |
 | MESSAGEBOX | MessageBox | sap.m (static API) | j | C | JS-only |
 | MESSAGEPAGE | MessagePage | sap.m | x,i | C | Phase 2: `sap.m.MessagePage` labeled legacy, deprecated since 1.112 (`2501dfa`) |
@@ -108,8 +108,8 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | SLIDER | Slider | sap.m | x | C | |
 | SLIDETILE | SlideTile | sap.m | x,j | C | Phase 2: URL checked before `openWindow` (`906d23f`) |
 | SMARTCHART | SmartChart | sap.ui.comp.smartchart | x,j | A | annotation.xml alongside control |
-| SMARTFIELD | SmartField | sap.ui.comp.smartfield | x,j | A | Annotation.xml alongside control; Phase 2: deprecated APIs labeled (`1f92604`) |
-| SMARTFILTERBAR | SmartFilterBar | sap.ui.comp.smartfilterbar | x,j | C | fixed real defect: `initialized=` -> `initialise=` (SmartFilterBar's actual event name uses the British spelling, not a typo) |
+| SMARTFIELD | SmartField | sap.ui.comp.smartfield | x,j | A | Annotation.xml alongside control; Phase 2: deprecated APIs labeled (`1f92604`); lookup errors shown, an unknown ID (404) ignored (`c8044bc`) |
+| SMARTFILTERBAR | SmartFilterBar | sap.ui.comp.smartfilterbar | x,j | C | fixed real defect: `initialized=` -> `initialise=` (SmartFilterBar's actual event name uses the British spelling, not a typo); Phase 2: read errors shown with `showError` (`9f51a49`) |
 | SMARTFORM | SmartForm | sap.ui.comp.smartform | x,j | C | commented GROUP ELEMENT examples use lowercase `smartform:`/`smartfield:` inconsistently vs. the live `smartForm:`/`smartField:` — doc-only, not live XML |
 | SMARTMULTIINPUT | SmartMultiInput | sap.ui.comp.smartmultiinput | x,j | C | fixed: live `<smartMultiInput:SmartMultiInput>` used without declaring `xmlns:smartMultiInput` — broken XML |
 | SMARTTABLE | SmartTable | sap.ui.comp.smarttable / sap.ui.table | x,j | C | Phase 2: optional-chaining assignments replaced (`3258dbd`); event passed to `onSetTableContent` (`7816a47`); deprecated APIs labeled (`1951b33`) |
