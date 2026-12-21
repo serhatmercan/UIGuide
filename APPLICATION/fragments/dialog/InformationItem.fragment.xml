@@ -2,7 +2,7 @@
     <Dialog title="{i18n>information}" afterClose="onACInformationItemDialog">        
         <content>
             <smartForm:SmartForm id="InformationItemSF" editable="{model>/Edit}">
-                <smartForm:Group label="">                    
+                <smartForm:Group>                    
                     <smartForm:GroupElement>
                         <smartField:SmartField value="{Value}" />
                     </smartForm:GroupElement>                    
