@@ -6,6 +6,7 @@ sap.ui.define([
 ], (BaseController, JSONModel, library, RichTextEditor) => {
 	"use strict";
 
+	// Legacy Pattern: sap.ui.getCore().byId() (deprecated since 1.119) — use this.byId() or Element.getElementById(), see UI Rule 1.2
 	return BaseController.extend("com.serhatmercan.Controller", {
 
 		/* ================= */
@@ -36,6 +37,7 @@ sap.ui.define([
 			if (!this.byId("MessageRTE")) {
 				this.byId(sSmartFormID)?.getGroups()[0]?.getGroupElements()[0]?.addElement(
 					new RichTextEditor("MessageRTE", {
+						// VERSION-DEPENDENT: EditorType.TinyMCE6 (deprecated since 1.136.13) — the API Reference recommends EditorType.TinyMCE; kept as written.
 						editorType: library.EditorType.TinyMCE6,
 						height: "10rem",
 						width: "100%",
