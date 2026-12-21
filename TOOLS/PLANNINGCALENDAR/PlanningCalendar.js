@@ -1,5 +1,5 @@
 sap.ui.define([
-	"./BaseController",
+	"com/serhatmercan/controller/BaseController",
 	"sap/m/MessageToast",
 	"sap/ui/core/format/DateFormat"
 ], (BaseController, MessageToast, DateFormat) => {
