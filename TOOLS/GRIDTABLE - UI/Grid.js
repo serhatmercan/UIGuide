@@ -225,8 +225,7 @@ sap.ui.define([
 			const oBindingContext = this.getView().getBindingContext();
 
 			if (oBindingContext) {
-				// Legacy Pattern: deleteCreatedEntry() (deprecated since 1.95.0) — use resetChanges([sPath], undefined, true), see UI Rule 1.2
-				this.getModel().deleteCreatedEntry(oBindingContext);
+				this.getModel().resetChanges([oBindingContext.getPath()], undefined, true);
 			}
 		},
 
