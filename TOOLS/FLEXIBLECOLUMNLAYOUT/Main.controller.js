@@ -38,6 +38,7 @@ sap.ui.define([
 			};
 
 			oViewModel.setProperty("/", oData);
+			// Legacy Pattern: sap.ui.getCore().getMessageManager() (deprecated since 1.118) — use sap/ui/core/Messaging, see UI Rule 9.3
 			sap.ui.getCore().getMessageManager().removeAllMessages();
 		},
 
