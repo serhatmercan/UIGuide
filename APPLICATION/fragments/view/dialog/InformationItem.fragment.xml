@@ -14,7 +14,7 @@
                 visible="{model>/Edit}" press="onAddInformationItem" />
         </beginButton>
         <endButton>
-            <Button text="{= ${model>/Edit} ? ${i18n>cancel} : ${i18n>close} }" visible="{= ${model>/Edit} }" press="onACInformationItemDialog" />
+            <Button text="{= ${model>/Edit} ? ${i18n>cancel} : ${i18n>close} }" visible="{= ${model>/Edit} }" press="onCloseInformationItemDialog" />
         </endButton>
     </Dialog>
 </core:FragmentDefinition>
