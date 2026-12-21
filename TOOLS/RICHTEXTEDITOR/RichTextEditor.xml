@@ -19,5 +19,12 @@
 -->
 <!-- RICH TEXT EDITOR - EXAMPLE -->
 <!--
-	
+	<core:FragmentDefinition xmlns:core="sap.ui.core" xmlns:rte="sap.ui.richtexteditor">
+		<rte:RichTextEditor
+			id="MessageRTE"
+			value="{Message}"
+			editable="{model>/Edit}"
+			height="10rem"
+			width="100%" />
+	</core:FragmentDefinition>
 -->
