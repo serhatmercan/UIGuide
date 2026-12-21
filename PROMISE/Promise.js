@@ -1,13 +1,12 @@
 sap.ui.define([
 	"com/serhatmercan/controller/BaseController",
 	"sap/m/MessageBox",
-	"sap/m/MessageToast",
 	"sap/ui/core/message/Message",
 	"sap/ui/model/Filter",
 	"sap/ui/model/FilterOperator",
 	"sap/ui/model/FilterType",
 	"sap/ui/model/json/JSONModel"
-], (BaseController, MessageBox, MessageToast, Message, Filter, FilterOperator, FilterType, JSONModel) => {
+], (BaseController, MessageBox, Message, Filter, FilterOperator, FilterType, JSONModel) => {
 	"use strict";
 
 	return BaseController.extend("com.serhatmercan.Controller", {
@@ -137,7 +136,7 @@ sap.ui.define([
 						aMessages.forEach(oMessage => oMessage.setPersistent(true));
 
 						if (aMessages.some(oMessage => oMessage.type === "Error")) {
-							MessageToast.show(this.getText("errorOccurred"));
+							this.showError();
 							return;
 						}
 
