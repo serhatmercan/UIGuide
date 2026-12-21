@@ -43,7 +43,7 @@ This repo spans multiple SAPUI5 generations on purpose. Legacy APIs (`sap.ui.get
 | Folder | What it is |
 |---|---|
 | [`TOOLS/`](TOOLS/README.md) | One folder per SAPUI5 control (123 in total) — the bulk of the repo. See its own index for the full per-control breakdown (control, library, cookbook vs. app, notes). |
-| `APPLICATION/` | Shared application shell: `Component.js`, `App.controller.js`/`.view.xml`, `BaseController.js`, `Main.controller.js`/`.view.xml`, `manifest.json`. Treated as high-risk shared infrastructure — not modified casually. |
+| `APPLICATION/` | Shared application shell: `Component.js`, `App.controller.js`/`.view.xml`, `BaseController.js`, `Main.controller.js`/`.view.xml`, `Object.controller.js`/`.view.xml` (routes `Object` with the key `Object/{ID}` and `ObjectCreate`), `NotFound`, `CRUD.js`, `manifest.json`, and fragments under `fragments/<area>/`. Treated as high-risk shared infrastructure — not modified casually. |
 | `ANALYTICALLISTPAGE/` | Fiori Elements Analytical List Page: annotation.xml, manifest.json, and a CDS view definition (`CDS.txt`). |
 | `ANNOTATION/` | Standalone OData annotation XML reference. |
 | `BIND/` | Data-binding cookbook (`Bind.js` + a `Dialog.xml` binding example). |
@@ -85,7 +85,7 @@ namespace being uniform — each folder is self-contained — so substitute your
 
 ## Legacy vs. modern patterns
 
-`docs/UI-Development-Rules.md` states the rules for **new and modified** code. It is explicitly not retroactive: existing examples that predate a rule (e.g. `sap.ui.getCore()` lookups, `sap.ui.controller()` factories) are kept as historical reference and labeled with a comment pointing at the modern equivalent elsewhere in the repo, rather than being rewritten to match current style. If you're looking for "the current recommended way," follow the comment pointers or the non-legacy-labeled examples.
+`docs/UI-Development-Rules.md` states the rules for **new and modified** code. It is explicitly not retroactive: existing examples that predate a rule (e.g. `sap.ui.getCore()` lookups, `sap.ui.controller()` factories) are kept as historical reference and labeled with a comment pointing at the modern equivalent elsewhere in the repo, rather than being rewritten to match current style. Uses of an API that the SAPUI5 API Reference marks deprecated carry the one-line comment `// Legacy Pattern: <old API> (deprecated since <version>) — use <replacement>, see UI Rule <n.m>` (the same text in an XML comment in views and fragments); a feature that depends on the release carries `// VERSION-DEPENDENT: <feature>.` If you're looking for "the current recommended way," follow the comment pointers or the non-legacy-labeled examples.
 
 ### SAP BTP Neo routing examples
 
@@ -99,7 +99,7 @@ names in these files are placeholders.
 
 ## Compatibility
 
-APPLICATION declares minUI5Version 1.65.6 while neo-app.json pins 1.71.47; verify against your own target release. This mismatch predates this curation pass and hasn't been reconciled, and neither number should be read as authoritative or used to justify a deprecation claim anywhere else in the repo.
+APPLICATION's `manifest.json` declares minUI5Version 1.118.0, the release that introduced `sap/ui/core/Messaging`, the newest API the app uses (raised from 1.65.6 in `c73c7f9`). Its `neo-app.json`, kept as a Neo-era historical reference, still pins 1.71.47; the two are not reconciled. Verify against your own target release, and don't read the `neo-app.json` number as authoritative or use it to justify a deprecation claim anywhere else in the repo.
 
 ## Review status
 
@@ -107,13 +107,13 @@ This repo has not had a uniform pass — different areas have gotten different l
 
 **Line-by-line reviewed and fixed** — read in full, with deterministic defects found and corrected (module loading, broken bindings, malformed markup, wrong OData key names):
 
-- `APPLICATION/` — `cb2847b`, `89bfc89`, `68916bd`
-- `BIND/`, `CONTROLLER/` — `0d9fc63`
-- `FORMAT/` — `86840ff`, `0d9fc63`, `b6ad572`
-- `CSS/`, `MANIFEST/`, `PAGE/` (both `ASSOCIATION/` and `NAVIGATION/`), `PROMISE/` — `c4fae9d`
+- `APPLICATION/` — `4ebb6c4`, `f5f1267`, `817ef66`
+- `BIND/`, `CONTROLLER/` — `37ff62e`
+- `FORMAT/` — `6d55e68`, `37ff62e`, `d92a02d`
+- `CSS/`, `MANIFEST/`, `PAGE/` (both `ASSOCIATION/` and `NAVIGATION/`), `PROMISE/` — `9c5ebf4`
 - `JSON/`, `UI5/Path.js`, `OVERVIEWPAGE/annotation.xml`
 - `DEPLOYMENT/` — configuration read; no credentials (`.env` is untracked by design and deliberately not read). A client number in `ui5.yaml` was missed in the first review and is now the placeholder `<client>`
-- 21 of the 123 `TOOLS/` folders — `BUTTON`, `CSSGRID`, `DIALOG`, `GRIDLIST`, `GRIDTABLE - UI`, `INPUT`, `LIST`, `LISTSELECTOR`, `MESSAGEPOPOVER`, `MULTIINPUTTOKEN`, `POPOVER`, `RESPONSIVETABLE - M`, `RICHTEXTEDITOR`, `SEMANTICPAGE - F`, `SEMANTICPAGE - M`, `SMARTFILTERBAR`, `SMARTMULTIINPUT`, `SPLITTER`, `TREETABLE - GW`, `TREETABLE - UI`, `VIEWSETTINGSDIALOG` — the earlier fifteen under `4864ade`, `b6ad572`
+- 21 of the 123 `TOOLS/` folders — `BUTTON`, `CSSGRID`, `DIALOG`, `GRIDLIST`, `GRIDTABLE - UI`, `INPUT`, `LIST`, `LISTSELECTOR`, `MESSAGEPOPOVER`, `MULTIINPUTTOKEN`, `POPOVER`, `RESPONSIVETABLE - M`, `RICHTEXTEDITOR`, `SEMANTICPAGE - F`, `SEMANTICPAGE - M`, `SMARTFILTERBAR`, `SMARTMULTIINPUT`, `SPLITTER`, `TREETABLE - GW`, `TREETABLE - UI`, `VIEWSETTINGSDIALOG` — the earlier fifteen under `3b0273b`, `d92a02d`
 
 **Line-by-line reviewed, no defects found**:
 
@@ -130,6 +130,14 @@ This repo has not had a uniform pass — different areas have gotten different l
 - `TOOLS/PROCESSFLOW` — the decorative logo assets are not shipped; the example renders without them
 
 The last two were inspected for those specific findings, not read line by line. The `minUI5Version` / `neo-app.json` mismatch under [Compatibility](#compatibility) is also unresolved by design.
+
+**Phase 2 changes** — deterministic fixes and legacy labels made under [`docs/UI-Development-Rules.md`](docs/UI-Development-Rules.md) after the buckets above were set. Every changed file keeps its bucket; a change is not a full re-read, and none of it was run against a live system. Each range is inclusive (oldest–newest) and lists every file it touched:
+
+- Batch 1, small fixes — `3258dbd`–`c4e8d8f` (11 commits): `APPLICATION/manifest.json` (`bypassed`), `APPLICATION/Object.controller.js`, `APPLICATION/fragments/dialog/InformationItem.fragment.xml`, `APPLICATION/i18n.properties`, `APPLICATION/CRUD.js` and `PROMISE/Promise.js` (i18n key `errorOccurred`), `CUSTOMCONTROL/Table.js`, `CUSTOMCONTROL/Table.xml`, `TOOLS/SMARTTABLE/SmartTable.js`, `TOOLS/SPREADSHEET/Spreadsheet.js`, `TOOLS/HTML/Html.js`
+- Batch A, APPLICATION routing and error handling — `09e9387`–`d3d47c6` (12 commits): fragments moved from `fragments/view/<area>` to `fragments/<area>`; route `Object` with the key `Object/{ID}` and a separate `ObjectCreate` route; `minUI5Version` 1.118.0; `BaseController.showError` (no public signature changed); `MessageItem` instead of `MessagePopoverItem`. Files: `APPLICATION/` (`BaseController.js`, `CRUD.js`, `Main.controller.js`, `Object.controller.js`, `Object.view.xml`, `manifest.json`, `fragments/`), `CUSTOMCONTROL/Table.js`, `PROMISE/Promise.js`, `TOOLS/MESSAGEPOPOVER/Controller.js`, `TOOLS/SMARTTABLE/SmartTable.js`, `docs/UI-Development-Rules.md`
+- Batch B, security (UI Rules 13.2–13.7) — `1f75ecc`–`6f7d4cb` (9 commits): encoded `<iframe>` sources, URL checks before `openWindow`, CSRF token from `securityTokenAvailable`, logout removes only the app's own storage keys, and a declarative example in `TOOLS/RICHTEXTEDITOR/RichTextEditor.xml`. Files: `DOCUMENT/UPLOADCOLLECTION/Document.js`, `TOOLS/FILEUPLOADER/FileUploader.js`, `TOOLS/GENERICTILE/GenericTile.js`, `TOOLS/HORIZONTALLAYOUT/HorizontalLayout.js`, `TOOLS/HTML/Html.js`, `TOOLS/LINK/Link.js`, `TOOLS/RICHTEXTEDITOR/RichTextEditor.xml`, `TOOLS/SLIDETILE/SlideTile.js`, `UI5/Shell.js`
+- Batch C, fixes — `1fbdd6c`–`fb2af9a` (8 commits): `TOOLS/RESPONSIVETABLE - M/Responsive.js` (`openWindow`), `DOCUMENT/UPLOADSET/Document.js` (`securityTokenAvailable`), `APPLICATION/Main.controller.js` and `APPLICATION/Object.controller.js` (one formatter path, `resetChanges`), the two `APPLICATION/fragments/` files with a `smartForm:Group` (deprecated `label` removed), `TOOLS/HTML/Html.js` (`EventBus` and `Fragment` required), `docs/UI-Development-Rules.md`
+- Batch C, labels — `9d8de26`–`7fad411` (34 commits, comment-only, one per folder): uses of APIs that the SAPUI5 1.148 API Reference marks deprecated, as found by the UI5 linter (`no-deprecated-api`) and a grep for the APIs named in the rules, carry a `Legacy Pattern` comment; uses outside that search may remain unlabeled (see [Legacy vs. modern patterns](#legacy-vs-modern-patterns)). Folders: `BIND/`, `CONTROLLER/`, `CUSTOMCONTROL/`, `DOCUMENT/UPLOADCOLLECTION/`, `DOCUMENT/UPLOADSET/`, `EXTENSION/CV_ATTACHMENT_SRV/`, `FORMAT/`, `LISTREPORT/`, `PAGE/NAVIGATION/`, `UI5/` and 24 `TOOLS/` folders (listed in the Notes column of [`TOOLS/README.md`](TOOLS/README.md))
 
 **Added under the current rules, not run against a live system**:
 
