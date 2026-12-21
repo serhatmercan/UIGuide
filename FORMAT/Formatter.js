@@ -270,6 +270,7 @@ sap.ui.define([
 		<= "path/to/com/serhatmercan/assets/xxx.png"
 		*/
 		generateLink() {
+			// Legacy Pattern: jQuery.sap.getModulePath() (deprecated since 1.58) — use sap.ui.require.toUrl(), see UI Rule 3.5
 			return `${jQuery.sap.getModulePath("com.serhatmercan.assets")}/xxx.png`;
 		},
 
@@ -290,6 +291,7 @@ sap.ui.define([
 		},
 
 		generateLocalDateTime() {
+			// Legacy Pattern: sap.ui.getCore().getConfiguration().getTimezone() (getConfiguration deprecated since 1.120, getTimezone since 1.119) — use Localization.getTimezone() from sap/base/i18n/Localization, see UI Rule 1.2
 			return sap.ui.core.format.DateFormat.getDateTimeWithTimezoneInstance().format(new Date(), sap.ui.getCore().getConfiguration().getTimezone());
 		},
 
@@ -440,6 +442,7 @@ sap.ui.define([
 		<= "1.234,567 - 8.910,111"
 		*/
 		setFloatValue(sNumber1, sNumber2) {
+			// Legacy Pattern: sap.ui.getCore().getConfiguration().getLocale() (getConfiguration deprecated since 1.120, getLocale since 1.119) — use Localization.getLanguageTag() from sap/base/i18n/Localization, see UI Rule 1.2
 			const oLocale = sap.ui.getCore().getConfiguration().getLocale();
 			const oFloatNumberFormat = NumberFormat.getFloatInstance({
 				decimals: 3,
