@@ -93,9 +93,10 @@ sap.ui.define([
 
 			oBindingParams?.filters?.push(oFilterPeriod);
 
+			// Alternatives: onBRTDataReceived and onSetTableContent each replace bindingParams.events; keep one
 			this.onBRTDataReceived(oEvent);
 			this.onSetFilter();
-			this.onSetTableContent(oTable);
+			this.onSetTableContent(oEvent, oTable);
 
 			if (oComboBoxFilter instanceof sap.m.ComboBox) {
 				const sSelectedKey = oComboBoxFilter?.getSelectedKey();
@@ -184,7 +185,7 @@ sap.ui.define([
 			const sID = oEvent?.getSource()?.getBindingContext()?.getProperty("ID");
 		},
 
-		onSetTableContent(oTable) {
+		onSetTableContent(oEvent, oTable) {
 			const oBindingParams = oEvent?.getParameter("bindingParams");
 
 			if (!oBindingParams) return;
