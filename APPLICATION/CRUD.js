@@ -141,7 +141,7 @@ sap.ui.define([
 						aMessages.forEach(oMessage => oMessage.setPersistent(true));
 
 						if (aMessages.some(oMessage => oMessage.type === "Error")) {
-							MessageToast.show(this.getText("errorOccured"));
+							MessageToast.show(this.getText("errorOccurred"));
 							return;
 						}
 
@@ -155,7 +155,7 @@ sap.ui.define([
 							);
 						});
 					} catch (oError) {
-						MessageToast.show(this.getErrorMessage(oError) || this.getText("errorOccured"));
+						MessageToast.show(this.getErrorMessage(oError) || this.getText("errorOccurred"));
 					} finally {
 						this.onFireToShowMessages();
 					}
