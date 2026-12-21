@@ -145,6 +145,7 @@ sap.ui.define([
 				value: "{model>/List}",
 				enabled: "{= ${model>/Editable} && ${model>/Visible} ? true : false }",
 				showValueHelp: true,
+				// Legacy Pattern: Input valueHelpOnly (deprecated since 1.119) — the API Reference names no replacement, see UI Rule 1.2
 				valueHelpOnly: true,
 				valueHelpRequest: () => this.onVHR() // -> Value Help Dialog
 			});
