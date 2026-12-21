@@ -1942,7 +1942,7 @@ The manifest names the service with a relative path (3.3). The server or a desti
 
 ```js
 // ✅ Logs the technical fact, not the data
-Log.error("Order could not be saved", oError.statusCode);
+Log.error("Order could not be saved", String(oError?.statusCode ?? ""));
 
 // ❌
 const sServiceUrl = "https://<host>:<port>/sap/opu/odata/sap/ZSM_ORDER_SRV/";
