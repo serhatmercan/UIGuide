@@ -45,6 +45,7 @@ sap.ui.define([
             });
         },
 
+        // Legacy Pattern: renderer without apiVersion 2 (reported by the UI5 linter; the API Reference gives no version) — use renderer: { apiVersion: 2, render() }, see UI Rule 18.2
         renderer(oRenderManager, oControl) {
             TableRenderer.render(oRenderManager, oControl);
         },
@@ -70,6 +71,8 @@ sap.ui.define([
             oEvent.preventDefault();
 
             const sText = (oEvent.originalEvent || oEvent).clipboardData.getData("text/plain");
+            // Legacy Pattern: jQuery.sap.domById() (deprecated since 1.58) — use document.getElementById(), see UI Rule 3.5
+            // Legacy Pattern: jQuery#control() (deprecated since 1.106) — use Element.closestTo(), see UI Rule 1.2
             const oDOMCell = jQuery.sap.domById(oEvent.currentTarget?.id);
             const oInsertCell = jQuery("#" + oDOMCell.id).control()[0];
             const sItemPath = this.getBindingPath("items");
@@ -110,6 +113,7 @@ sap.ui.define([
         },
 
         handleKeyDown(oEvent) {
+            // Legacy Pattern: jQuery.sap.KeyCodes (deprecated since 1.58) — use sap/ui/events/KeyCodes, see UI Rule 3.5
             if (oEvent.which === jQuery.sap.KeyCodes.TAB) {
                 const bHandled = this.tab(oEvent.shiftKey);
                 if (bHandled) {
@@ -191,6 +195,7 @@ sap.ui.define([
         tab(bBack) {
             if (!this.sCurrentFocussedID) return;
 
+            // Legacy Pattern: sap.ui.getCore().byId() (deprecated since 1.119) — use this.byId() or Element.getElementById(), see UI Rule 1.2
             const oCurrentFocussed = sap.ui.getCore().byId(this.sCurrentFocussedID);
             const oCurrentRow = oCurrentFocussed?.getParent();
             const iIndexOfCurrentRow = this.indexOfItem(oCurrentRow);
