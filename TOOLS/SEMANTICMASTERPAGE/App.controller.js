@@ -4,6 +4,7 @@ sap.ui.define([
 ], (BaseController, BusyIndicator) => {
 	"use strict";
 
+	// Legacy Pattern: sap.ui.getCore().getMessageManager() (deprecated since 1.118) — use sap/ui/core/Messaging, see UI Rule 9.3
 	return BaseController.extend("xxx.controller.App", {
 
 		async onInit() {
