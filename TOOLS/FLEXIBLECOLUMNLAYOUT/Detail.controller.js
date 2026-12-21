@@ -68,7 +68,9 @@ sap.ui.define([
 
                 oViewModel.setProperty("/Details", aDetails);
             }
-            catch (oError) { }
+            catch (oError) {
+                this.showError(oError);
+            }
             finally {
                 oViewModel.setProperty("/ActionButtonsInfo/MidColumn/Toolbar", true);
                 oViewModel.setProperty("/ID", sID);
