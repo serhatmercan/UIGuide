@@ -83,6 +83,7 @@ sap.ui.define([
 
         async patternMatched(oEvent) {
             this.onClearModel();
+            // Legacy Pattern: rerender() (deprecated since 1.70) — rely on the invalidation that every setter triggers, see UI Rule 16.6
             this.getView().rerender();
 
             await this.getOwnerComponent().getModel().metadataLoaded();
