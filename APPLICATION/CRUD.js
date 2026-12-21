@@ -355,7 +355,7 @@ sap.ui.define([
 			}
 
 			try {
-				await this.onReadExpanded();
+				await this.onReadExpanded("/...Set", aFilters, oExpand, oModel);
 			} catch (oError) {
 				// Handle Error
 			} finally {
@@ -368,6 +368,8 @@ sap.ui.define([
 			const oMBAction = MessageBox.Action;
 
 			if (oModel.hasPendingChanges()) {
+				// A normal save needs no question (see "9.5 Ask for confirmation before an action
+				// that destroys data or cannot be undone"); it stays here to show the MessageBox flow.
 				MessageBox.confirm(this.getText("Info"), {
 					actions: [oMBAction.OK, oMBAction.CANCEL],
 					emphasizedAction: oMBAction.OK,
@@ -375,7 +377,7 @@ sap.ui.define([
 					onClose: async (sAction) => {
 						if (sAction === oMBAction.OK) {
 							try {
-								await this.onSubmitChanges();
+								await this.onSubmitChanges(oModel);
 								oModel.resetChanges();
 							} catch (oError) {
 								// Handle Error
