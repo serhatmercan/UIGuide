@@ -16,7 +16,10 @@ sap.ui.define([
         /* ================= */
 
         onInit() {
-            this.getRouter().getRoute("Object").attachPatternMatched(this.patternMatched, this);
+            const oRouter = this.getRouter();
+
+            oRouter.getRoute("Object").attachPatternMatched(this.patternMatched, this);
+            oRouter.getRoute("ObjectCreate").attachPatternMatched(this.patternMatched, this);
         },
 
         /* ============== */
@@ -88,7 +91,7 @@ sap.ui.define([
             let sBindingPath = "";
 
             this.oInformationItemDialog = await this.loadFragment({
-                name: "xxx.fragments.view.dialog.InformationItem",
+                name: "xxx.fragments.dialog.InformationItem",
                 controller: this
             });
             this.oInformationItemDialog.setModel(this.getModel("i18n"), "i18n");
@@ -112,15 +115,20 @@ sap.ui.define([
         /* Internal Methods */
         /* ================ */
 
-        async patternMatched() {
+        async patternMatched(oEvent) {
             const oModel = this.getModel();
             const oViewModel = this.getModel("model");
-            const sID = oViewModel.getProperty("/ID");
-            const sMode = oViewModel.getProperty("/Mode");
+            const sEncodedID = oEvent.getParameter("arguments").ID;
+            const sMode = sEncodedID ? "U" : "C";
 
             this.refreshView();
 
-            await this.getOwnerComponent().getModel().metadataLoaded();
+            try {
+                await oModel.metadataLoaded(true);
+            } catch (oError) {
+                this.showError(oError);
+                return;
+            }
 
             let sPath = "";
             let oExpand = {};
@@ -131,7 +139,7 @@ sap.ui.define([
                 oModel.setProperty(`${sPath}/Value`, "0");
             } else if (sMode === "U") {
                 sPath = oModel.createKey("/...Set", {
-                    ID: sID
+                    ID: decodeURIComponent(sEncodedID)
                 });
                 oExpand = {
                     "$expand": "Documents,InformationItems"
