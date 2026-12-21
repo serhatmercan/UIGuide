@@ -4,8 +4,9 @@ sap.ui.define([
 	"sap/m/MessageToast",
 	"sap/base/security/encodeXML",
 	"sap/ui/core/EventBus",
-	"sap/ui/core/Fragment"
-], (BaseController, JSONModel, MessageToast, encodeXML, EventBus, Fragment) => {
+	"sap/ui/core/Fragment",
+	"sap/base/Log"
+], (BaseController, JSONModel, MessageToast, encodeXML, EventBus, Fragment, Log) => {
 	"use strict";
 
 	return BaseController.extend("com.serhatmercan.Controller", {
@@ -94,7 +95,10 @@ sap.ui.define([
 				if (window.screen.width < 1920 && iCurrentBrowserZoomLevel > 95) {
 					document.body.style.zoom = "75%";
 				}
-			} catch (oError) { }
+			} catch (oError) {
+				// The zoom is cosmetic: log the failure instead of interrupting the user
+				Log.error("Browser zoom could not be set", oError.message);
+			}
 		}
 
 	});
