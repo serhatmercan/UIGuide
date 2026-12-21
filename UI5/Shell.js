@@ -2,6 +2,7 @@
 // "sap/ui/core/Core" => Core
 // Get: sap-language || sap-ui-language
 const sLanguage = new URLSearchParams(window.location.search).get("sap-language"); // => "TR" | "EN"
+// Legacy Pattern: jQuery.sap.getUriParameters() (deprecated since 1.68) — use URLSearchParams, see UI Rule 3.5
 const sLanguageII = jQuery.sap.getUriParameters().get("sap-language");
 
 // Set
@@ -38,6 +39,7 @@ const bTablet = oDeviceSystem.tablet;      // => true | false
 const oModelInformation = this.getManifestEntry("/sap.ui5/models"); // "" , i18n Models Informations
 
 // Service Information
+// Legacy Pattern: sap.ushell.Container.getService() (deprecated since 1.77) — use getServiceAsync(), see UI Rule 14.4
 const oUserInfoService = sap.ushell.Container.getService("UserInfo");
 
 // Service Information ID
@@ -50,4 +52,5 @@ const sSystemName = sap.ushell.Container.getLogonSystem().getName();
 const sUI5Version = sap.ui.version;
 
 // Tool ID
+// Legacy Pattern: sap.ui.getCore().getElementById() (deprecated since 1.1) — use Element.getElementById(), see UI Rule 1.2
 const sToolID = sap.ui.getCore().getElementById("ID");
