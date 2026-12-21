@@ -1,13 +1,16 @@
 sap.ui.define([
+	"sap/base/Log",
+	"sap/m/MessageBox",
 	"sap/m/MessageToast",
 	"sap/m/MessagePopover",
-	"sap/m/MessagePopoverItem",
+	"sap/m/MessageItem",
 	"sap/ui/core/Fragment",
 	"sap/ui/core/Messaging",
+	"sap/ui/core/message/MessageType",
 	"sap/ui/core/mvc/Controller",
 	"sap/ui/core/UIComponent",
 	"sap/ui/core/routing/History"
-], (MessageToast, MessagePopover, MessagePopoverItem, Fragment, Messaging, Controller, UIComponent, History) => {
+], (Log, MessageBox, MessageToast, MessagePopover, MessageItem, Fragment, Messaging, MessageType, Controller, UIComponent, History) => {
 	"use strict";
 
 	const createPromise = (oModelMethod, sSet, oData, oModel) => new Promise((fnResolve, fnReject) => {
@@ -51,10 +54,18 @@ sap.ui.define([
 		},
 
 		getErrorMessage(oError) {
-			return new DOMParser()
-				.parseFromString(oError?.responseText || "", "text/xml")
-				?.querySelector("message")
-				?.textContent || "";
+			const sResponseText = oError?.responseText || "";
+
+			try {
+				const vMessage = JSON.parse(sResponseText).error?.message;
+
+				return (typeof vMessage === "string" ? vMessage : vMessage?.value) || "";
+			} catch {
+				return new DOMParser()
+					.parseFromString(sResponseText, "text/xml")
+					?.querySelector("message")
+					?.textContent || "";
+			}
 		},
 
 		getModel(sName) {
@@ -67,7 +78,9 @@ sap.ui.define([
 
 		getText(sText, iNumber) {
 			const oResourceBundle = this.getOwnerComponent().getModel("i18n").getResourceBundle();
-			return oResourceBundle.getText(sText, iNumber || undefined);
+			const aArgs = iNumber === undefined || iNumber === null ? undefined : [].concat(iNumber);
+
+			return oResourceBundle.getText(sText, aArgs);
 		},
 
 		removeModelCollectionItem(sCollectionName, oEvent, sMessageKey) {
@@ -85,7 +98,6 @@ sap.ui.define([
 			this.setModelCollection(sCollectionName, aItems);
 		},
 
-
 		setModel(oModel, sName) {
 			return this.getView().setModel(oModel, sName);
 		},
@@ -100,6 +112,15 @@ sap.ui.define([
 			}
 
 			oViewModel.setProperty(`/${sCollectionName}`, aSafeItems);
+		},
+
+		showError(oError) {
+			const oMessage = Messaging.getMessageModel().getData()
+				.filter(oEntry => oEntry.getType() === MessageType.Error)
+				.pop();
+
+			Log.error("Request failed", String(oError?.statusCode ?? ""));
+			MessageBox.error(oMessage?.getMessage() || this.getText("errorOccurred"));
 		},
 
 		/* ============== */
@@ -141,7 +162,7 @@ sap.ui.define([
 				this._oMessagePopover = new MessagePopover({
 					items: {
 						path: "message>/",
-						template: new MessagePopoverItem({
+						template: new MessageItem({
 							description: "{message>description}",
 							type: "{message>type}",
 							title: "{message>message}"
