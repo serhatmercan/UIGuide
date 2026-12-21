@@ -33,6 +33,7 @@ sap.ui.define([
 		/* ================ */
 
 		generateGenericTile() {
+			// Legacy Pattern: getService("CrossApplicationNavigation") (deprecated since 1.120) — use getServiceAsync("Navigation"), see UI Rule 14.4
 			const oService = sap.ushell.Container.getService("CrossApplicationNavigation");
 			const oVL = this.byId("VL");
 
