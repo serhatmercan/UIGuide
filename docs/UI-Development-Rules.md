@@ -1184,7 +1184,7 @@ onCancel() {
 
 ### 9.1 Never swallow an error: no empty `catch`
 
-With an empty `catch`, the user sees nothing and believes the data is saved. A `catch` that holds only the comment `// Handle Error` is empty too. In the chapters, that comment marks the place for your code. It does not belong in an app.
+With an empty `catch`, the user sees nothing and believes the data is saved. A `catch` that holds only the comment `// Handle Error` is empty too. The examples in this guide call `this.showError(oError)` in a controller and `Log.error` elsewhere; only the ❌ case below keeps the empty form.
 
 ```js
 // ✅
