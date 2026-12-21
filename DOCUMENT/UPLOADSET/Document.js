@@ -214,7 +214,7 @@ sap.ui.define([
 				const oData = await this.onReadQuery("/DocumentSet", aFilters, this.getModel());
 				oViewModel.setProperty("/Documents", oData.results);
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				// Handle Finally
 			}
@@ -271,7 +271,7 @@ sap.ui.define([
 				await this.getOwnerComponent().getModel().metadataLoaded();
 				await this.getDocuments();
 			} catch (oError) {
-				// Handle Error
+				this.showError(oError);
 			} finally {
 				// Handle Finally
 			}
