@@ -1,8 +1,7 @@
 sap.ui.define([
 	"./BaseController",
-	"../model/formatter",
-	"sap/m/MessageBox"
-], (BaseController, formatter, MessageBox) => {
+	"xxx/model/formatter"
+], (BaseController, formatter) => {
 	"use strict";
 
 	return BaseController.extend("xxx.controller.Main", {
