@@ -1,5 +1,5 @@
 sap.ui.define([
-	"./BaseController"
+	"com/serhatmercan/controller/BaseController"
 ], (BaseController) => {
 	"use strict";
 
