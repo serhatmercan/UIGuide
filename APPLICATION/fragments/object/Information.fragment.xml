@@ -8,7 +8,7 @@
         id="InformationSF"
         editable="{model>/Edit}"
     >
-        <smartForm:Group label="">
+        <smartForm:Group>
             <smartForm:GroupElement>
                 <smartField:SmartField value="{Value}">
                     <smartField:configuration>
