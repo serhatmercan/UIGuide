@@ -8,8 +8,10 @@ sap.ui.define([
 	"sap/m/Dialog",
 	"sap/m/MessageToast",
 	"sap/m/UploadCollectionParameter",
-	"sap/m/PDFViewer"
-], (BaseController, HTML, Filter, FilterOperator, JSONModel, Button, Dialog, MessageToast, UploadCollectionParameter, PDFViewer) => {
+	"sap/m/PDFViewer",
+	"sap/base/security/encodeXML",
+	"sap/ui/util/openWindow"
+], (BaseController, HTML, Filter, FilterOperator, JSONModel, Button, Dialog, MessageToast, UploadCollectionParameter, PDFViewer, encodeXML, openWindow) => {
 	"use strict";
 
 	return BaseController.extend("com.serhatmercan.Controller", {
@@ -80,9 +82,10 @@ sap.ui.define([
 		onDownloadItem() {
 			const oViewModel = this.getModel();
 
+			// UI Rule 13.6: every URL in this file is built from the app's own service or a blob, so openWindow needs no allow list
 			this.byId("DocumentUC").getSelectedItems().forEach(oItem => {
 				const sDocumentID = oItem.getBindingContext().getObject("DocumentID");
-				window.open(`${oViewModel.sServiceUrl}${oViewModel.createKey("/DocumentSet", { DocumentID: sDocumentID })}/$value`, "_blank");
+				openWindow(`${oViewModel.sServiceUrl}${oViewModel.createKey("/DocumentSet", { DocumentID: sDocumentID })}/$value`, "_blank");
 			});
 		},
 
@@ -122,7 +125,7 @@ sap.ui.define([
 			const sDocumentID = oModel.getProperty(`${sBindingPath}/DocumentID`);
 			const sDocumentPath = `${sServiceURL}${oModel.createKey("/DocumentSet", { DocumentID: sDocumentID })}/$value`;
 
-			window.open(sDocumentPath, "_blank");
+			openWindow(sDocumentPath, "_blank");
 		},
 
 		onSCDocument() {
@@ -157,8 +160,9 @@ sap.ui.define([
 			const sFileName = oModel.getProperty(`${sBindingPath}/Filename`);
 			const sDocumentID = oModel.getProperty(`${sBindingPath}/DocumentID`);
 			const sDocumentPath = `${sServiceURL}${oModel.createKey("/DocumentSet", { DocumentID: sDocumentID })}/$value`;
-			const sLoadEvent = "sap.ui.getCore().getEventBus().publish('com.sm.serhatmercan', 'PDFLoaded')";
-			const sSource = `<iframe name='PDF' src='${jQuery.sap.encodeHTML(sDocumentPath)}' onLoad='${jQuery.sap.encodeHTML(sLoadEvent)}' height='100%' width='100%'/>`;
+			// UI Rules 13.2, 13.4: the file can be of any type, so an <iframe> stays (openPdfViewer shows a PDF);
+			// the value is encoded, and the inline onLoad is gone because nothing subscribes to its event
+			const sSource = `<iframe name="PDF" src="${encodeXML(sDocumentPath)}" height="100%" width="100%"></iframe>`;
 
 			this.oFrame = new Dialog({
 				title: sFileName,
@@ -190,7 +194,7 @@ sap.ui.define([
 			});
 			const sDocumentPath = `${sServiceURL}${sPath}/$value`;
 
-			window.open(sDocumentPath, "_blank");
+			openWindow(sDocumentPath, "_blank");
 		},
 
 		onShowDocumentWithHeader() {
@@ -210,7 +214,7 @@ sap.ui.define([
 				.then(oResponse => oResponse.blob())
 				.then(oBlob => {
 					const sURLx = URL.createObjectURL(oBlob);
-					window.open(sURLx, "_blank");
+					openWindow(sURLx, "_blank");
 				})
 				.catch(oError => console.error("Error:", oError));
 		},
