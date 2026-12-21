@@ -166,6 +166,7 @@ visible="{= !${model>/Value} }"
 	<ObjectPageSection id="OPS" showTitle="false" visible="{= !${model>/Value} }">
 		<subSections>
 			<ObjectPageSubSection class="sapUxAPObjectPageSubSectionFitContainer">
+				Legacy Pattern: sap.m.MessagePage (deprecated since 1.112) — use sap.m.IllustratedMessage, see UI Rule 14.3
 				<m:MessagePage id="idMessagePage" icon="sap-icon://inspection" description="" text="{i18n>initialMessagePageTitle}" showHeader="false"/>
 			</ObjectPageSubSection>
 		</subSections>
