@@ -1,0 +1,28 @@
+{
+	"name": "com.serhatmercan.orders",
+	"version": "0.1.0",
+	"private": true,
+	"description": "OData V4 example app in TypeScript for UIGuide",
+	"license": "MIT",
+	"engines": {
+		"node": "^20.19.0 || ^22.13.0 || >=24"
+	},
+	"scripts": {
+		"start": "ui5 serve --open index.html",
+		"build": "ui5 build --clean-dest",
+		"typecheck": "tsc --noEmit",
+		"lint": "eslint .",
+		"ui5lint": "ui5lint"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@openui5/types": "1.148.11",
+		"@sap-ux/ui5-middleware-fe-mockserver": "^2.4.20",
+		"@ui5/cli": "^4.1.0",
+		"@ui5/linter": "^1.23.10",
+		"eslint": "^10.17.0",
+		"typescript": "~6.0.3",
+		"typescript-eslint": "^8.76.0",
+		"ui5-tooling-transpile": "^3.14.2"
+	}
+}
