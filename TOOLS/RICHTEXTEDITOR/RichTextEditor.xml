@@ -4,7 +4,7 @@
             <smartForm:GroupElement label="{i18n>message}" visible="{model>/Edit}">
             </smartForm:GroupElement>
             <smartForm:GroupElement label="{i18n>message}" visible="{model>/Edit}">
-                    <FormattedText id="MessageFT" htmlText="{Mesaj}" />
+                    <FormattedText id="MessageFT" htmlText="{Message}" />
                 </smartForm:GroupElement>
         </smartForm:Group>
     </smartForm:SmartForm>
