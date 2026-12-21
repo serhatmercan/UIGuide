@@ -1,6 +1,7 @@
 sap.ui.define([
-	"com/serhatmercan/controller/BaseController"
-], (BaseController) => {
+	"com/serhatmercan/controller/BaseController",
+	"sap/base/Log"
+], (BaseController, Log) => {
 	"use strict";
 
 	return BaseController.extend("com.serhatmercan.Controller", {
@@ -44,9 +45,10 @@ sap.ui.define([
 			});
 
 			setTimeout(() => {
+				// scrollToIndex rejects outside a scrollable container; scrolling is cosmetic, so log only
 				oList?.scrollToIndex(23)
 					.then(() => { })
-					.catch(() => { });
+					.catch(oError => Log.error("List could not be scrolled to the selected item", oError.message));
 			}, 200);
 		}
 
