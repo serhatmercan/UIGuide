@@ -13,6 +13,7 @@ sap.ui.define([
 
 		onInit() {
 			const oViewModel = new JSONModel({
+				// Placeholder images, not shipped with this guide: put your own files under assets/
 				Items: ["../assets/Photo.png"],
 				Value: ""
 			});
