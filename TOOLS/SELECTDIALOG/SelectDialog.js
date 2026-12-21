@@ -70,6 +70,7 @@ sap.ui.define([
 
 			sap.ui.core.Fragment.byId(this.getView().getId(), "SD").getBinding("items")?.filter(aFilters);
 
+			// Legacy Pattern: jQuery.sap.syncStyleClass() (deprecated since 1.58) — use sap/ui/core/syncStyleClass, see UI Rule 3.5
 			jQuery.sap.syncStyleClass(this.getOwnerComponent().getContentDensityClass(), this.getView(), this.oSD);
 
 			// Bind: Add Filter To Set
