@@ -91,20 +91,20 @@ sap.ui.define([
 			} catch (oError) {
 				BusyIndicator.hide();
 			} finally {
+				// Legacy Pattern: sap.ui.getCore().getMessageManager() (deprecated since 1.118) — use sap/ui/core/Messaging, see UI Rule 9.3
 				sap.ui.getCore().getMessageManager().removeAllMessages();
 			}
 		},
 
 		onBUSDocument(oEvent) {
-			const oModel = this.getModel();
 			const oItem = oEvent.getParameter("item");
 
-			oModel.refreshSecurityToken();
 			oItem.removeAllHeaderFields();
 
+			// UI Rule 13.5: uploadDocument awaits the token before upload(); this event handler runs synchronously
 			oItem.addHeaderField(new Item({
 				key: "x-csrf-token",
-				text: oModel.getSecurityToken()
+				text: this.sSecurityToken
 			}));
 
 			oItem.addHeaderField(new Item({
@@ -261,6 +261,7 @@ sap.ui.define([
 			});
 
 			if (iDocumentItemsCount) {
+				this.sSecurityToken = await this.getModel().securityTokenAvailable();
 				await oDocumentUS.upload();
 			}
 		},
