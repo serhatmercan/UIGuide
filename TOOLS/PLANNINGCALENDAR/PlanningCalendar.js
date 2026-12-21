@@ -303,6 +303,7 @@ sap.ui.define([
 			}
 		},
 
+		// Legacy Pattern: jQuery.sap.getModulePath() (deprecated since 1.58) — use sap.ui.require.toUrl(), see UI Rule 3.5
 		getImage: (sImagePath) => `${jQuery.sap.getModulePath("com.sm.template")}/assets/${sImagePath}`,
 
 		getSelectedAppointments: () => this.byId("PlanningCalendar").getSelectedAppointments(),
