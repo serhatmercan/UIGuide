@@ -69,6 +69,10 @@ sap.ui.define([
 					const oData = await this.onRead(oKey, oModel);
 					const sTxt = oData.Txt;
 				} catch (oError) {
+					// An unknown ID is answered with 404 and only means that there is no text to show
+					if (String(oError?.statusCode) !== "404") {
+						this.showError(oError);
+					}
 				} finally {
 					sap.ui.getCore().getMessageManager().removeAllMessages();
 				}
@@ -89,6 +93,10 @@ sap.ui.define([
 
 					oModel.setProperty(`${sPath}/Description`, oData.Description);
 				} catch (oError) {
+					// An unknown ID is answered with 404 and only means that there is no text to show
+					if (String(oError?.statusCode) !== "404") {
+						this.showError(oError);
+					}
 				} finally {
 					sap.ui.getCore().getMessageManager().removeAllMessages();
 				}
@@ -102,6 +110,7 @@ sap.ui.define([
 
 					oModel.setProperty(`${sPath}/Description`, sDescription);
 				} catch (oError) {
+					this.showError(oError);
 				} finally {
 					sap.ui.getCore().getMessageManager().removeAllMessages();
 				}
