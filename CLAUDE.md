@@ -52,9 +52,10 @@ Coding rules: docs/UI-Development-Rules.md (applies to new and modified code; se
 
 ## Code examples
 - Keep each file's indentation; new files use tabs.
-- New code always depends on `com/serhatmercan/controller/BaseController`;
-  `./BaseController` outside `APPLICATION/` is a broken dependency, fixed
-  in the planned pass. Never copy BaseController. Namespaces stay as
+- Code outside `APPLICATION/` depends on
+  `com/serhatmercan/controller/BaseController`; only the files next to
+  `APPLICATION/BaseController.js` use `./BaseController`. New code uses
+  the full path. Never copy BaseController. Namespaces stay as
   written; new examples use `com.serhatmercan.*`.
 - No file headers; a standalone script may open with a short `/* */` block
   saying what it is and how to run it. Comments are Title Case step labels
