@@ -3,22 +3,23 @@
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
     core:require="{formatter: 'com/sm/app/model/formatter'}">
-    <DatePicker value="{ path: 'model>DateValue', type: 'sap.ui.model.type.Date', formatOptions: { UTC:true } }" />
+    <DatePicker core:require="{ DateType: 'sap/ui/model/type/Date' }" value="{ path: 'model>DateValue', type: 'DateType', formatOptions: { UTC:true } }" />
     <Input value="{ parts:[ { path:'ID' }, { path: 'Text' }, { path: 'Value' } ], formatter: '.formatter.generateText' }" />
-    <Input value="{ path: 'model>/Value', type: 'sap.ui.model.type.Currency' }" />
-    <ObjectHeader number="{ path: 'model>/Value', type: 'sap.ui.model.type.Float', formatOptions: { decimalSeparator: '.', minFractionDigits: 3, maxFractionDigits: 3 } }" />
-    <ObjectNumber number="{ path: 'model>/Value', type: 'sap.ui.model.type.Integer', formatOptions: { groupingEnabled: true } }" />
+    <Input core:require="{ CurrencyType: 'sap/ui/model/type/Currency' }" value="{ path: 'model>/Value', type: 'CurrencyType' }" />
+    <ObjectHeader core:require="{ FloatType: 'sap/ui/model/type/Float' }" number="{ path: 'model>/Value', type: 'FloatType', formatOptions: { minFractionDigits: 3, maxFractionDigits: 3 } }" />
+    <ObjectNumber core:require="{ IntegerType: 'sap/ui/model/type/Integer' }" number="{ path: 'model>/Value', type: 'IntegerType', formatOptions: { groupingEnabled: true } }" />
     <ObjectStatus icon="{ path: 'model>Statu', formatter: '.formatter.getStatuIcon' }" state="{ path: 'model>Statu', formatter: '.formatter.getStatuState' }" />
     <Text text="{ path: 'Class', formatter: 'formatter.requireText' }"/> <!-- Using Formatter in View w/out Controller: core:require -->
     <Text text="{ path: '', formatter: '.formatter.generateURL' }" />
     <Text text="{ path: 'model>ID', formatter: '.formatter.generateID' }" />
-    <Text text="{ path: 'model>Date', type: 'sap.ui.model.type.Date', formatOptions: { pattern: 'dd.MM.yyyy' } }" />
-    <Text text="{ path: 'model>Value', type:'sap.ui.model.type.Float', formatOptions: { decimalSeparator: ',', groupingEnabled: true, groupingSeparator: '.', maxFractionDigits: 2 } }" />
-    <Text text="{ path: 'TimeValue/ms', type: 'sap.ui.model.type.Time', formatOptions: { UTC: true, source: { pattern: 'timestamp' }, pattern: 'HH:mm:ss' } }" />
-    <Text text="{= ${model>/ValueI}.length &lt; 20 
+    <Text core:require="{ DateType: 'sap/ui/model/type/Date' }" text="{ path: 'model>Date', type: 'DateType', formatOptions: { style: 'medium' } }" />
+    <Text core:require="{ FloatType: 'sap/ui/model/type/Float' }" text="{ path: 'model>Value', type: 'FloatType', formatOptions: { groupingEnabled: true, maxFractionDigits: 2 } }" />
+    <!-- source.pattern 'timestamp' is technical: it tells the type that the model holds milliseconds -->
+    <Text core:require="{ TimeType: 'sap/ui/model/type/Time' }" text="{ path: 'TimeValue/ms', type: 'TimeType', formatOptions: { UTC: true, source: { pattern: 'timestamp' }, style: 'medium' } }" />
+    <Text core:require="{ DateType: 'sap/ui/model/type/Date' }" text="{= ${model>/ValueI}.length &lt; 20 
          ? ${i18n>errorMessage} 
          : ${parts: [{ path: 'i18n>successMessage' },
-                     { path: 'model>/DateI',  type:'sap.ui.model.type.Date', constraints: { displayFormat:'Date' } },
-                     { path: 'model>/DateII', type:'sap.ui.model.type.Date', constraints: { displayFormat:'Date' } }], formatter: '.formatter.generateMessage' }}" />
-    <TimePicker value="{ path:'model>TimeValue', type: 'sap.ui.model.odata.type.Time' }" displayFormat="HH:mm:ss" />
+                     { path: 'model>/DateI',  type:'DateType', constraints: { displayFormat:'Date' } },
+                     { path: 'model>/DateII', type:'DateType', constraints: { displayFormat:'Date' } }], formatter: '.formatter.generateMessage' }}" />
+    <TimePicker core:require="{ ODataTimeType: 'sap/ui/model/odata/type/Time' }" value="{ path:'model>TimeValue', type: 'ODataTimeType', formatOptions: { style: 'medium' } }" />
 </core:FragmentDefinition>
