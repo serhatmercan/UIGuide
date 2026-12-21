@@ -1,5 +1,5 @@
 sap.ui.define([
-    "./BaseController",
+    "com/serhatmercan/controller/BaseController",
     "sap/m/StandardTile",
     "sap/ui/core/routing/History",
     "sap/ui/model/json/JSONModel"
