@@ -1,5 +1,5 @@
 sap.ui.define([
-    "./BaseController",
+    "com/serhatmercan/controller/BaseController",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator"
 ], (BaseController, Filter, FilterOperator) => {
