@@ -47,7 +47,7 @@
 	"sap.ui5": {
 		"flexEnabled": false,
 		"dependencies": {
-			"minUI5Version": "1.65.6",
+			"minUI5Version": "1.118.0",
 			"libs": {
 				"sap.ui.layout": {},
 				"sap.ui.comp": {},
@@ -118,8 +118,13 @@
 					]
 				},
 				{
-					"name": "Object",
+					"name": "ObjectCreate",
 					"pattern": "Object",
+					"target": "Object"
+				},
+				{
+					"name": "Object",
+					"pattern": "Object/{ID}",
 					"target": "Object"
 				}
 			],
