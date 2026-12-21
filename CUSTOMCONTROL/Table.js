@@ -1,12 +1,9 @@
 sap.ui.define([
-    "../model/formatter",
     "sap/m/Table",
     "sap/m/TableRenderer"
-], (formatter, Table, TableRenderer) => {
+], (Table, TableRenderer) => {
 
     return Table.extend("com.serhatmercan.utils.Table", {
-
-        formatter: formatter,
 
         /* ================= */
         /* Lifecycle Methods */
@@ -14,6 +11,11 @@ sap.ui.define([
 
         init() {
             Table.prototype.init.apply(this, arguments);
+
+            this.fnHandleFocusIn = this.handleFocusIn.bind(this);
+            this.fnHandleKeyDown = this.handleKeyDown.bind(this);
+
+            this.attachBrowserEvent("paste", this.handleTablePaste, this);
 
             this.addEventDelegate({
                 onAfterRendering() {
@@ -25,36 +27,20 @@ sap.ui.define([
             }, this);
         },
 
+        exit() {
+            this.detachBrowserEvent("paste", this.handleTablePaste, this);
+            this.$().off("focusin", this.fnHandleFocusIn).off("keydown", this.fnHandleKeyDown);
+
+            Table.prototype.exit?.apply(this, arguments);
+        },
+
         onAfterRendering() {
             Table.prototype.onAfterRendering.apply(this, arguments);
 
-            this.attachBrowserEvent("paste", (oEvent) => {
-                oEvent.preventDefault();
-                const sText = (oEvent.originalEvent || oEvent).clipboardData.getData("text/plain");
-                this.insertRows(sText, this);
-            });
-
             this.getAggregation("items").forEach((oRow) => {
                 oRow.getCells().forEach((oCell) => {
-                    oCell.attachBrowserEvent("paste", (oEvent) => {
-                        oEvent.stopPropagation();
-                        oEvent.preventDefault();
-
-                        const sText = (oEvent.originalEvent || oEvent).clipboardData.getData("text/plain");
-                        const oDOMCell = jQuery.sap.domById(oEvent.currentTarget?.id);
-                        const oInsertCell = jQuery("#" + oDOMCell.id).control()[0];
-                        const sItemPath = this.getBindingPath("items");
-
-                        if (!oInsertCell.getBindingContext()) {
-                            oInsertCell.setValue(sText);
-                        } else {
-                            const sPathRow = oInsertCell.getBindingContext().getPath();
-                            const iStartRowIndex = sPathRow.split(sItemPath + "/")[1];
-                            const sStartProperty = oInsertCell.getBindingPath('value');
-
-                            this.insertRows(sText, this, iStartRowIndex, sStartProperty);
-                        }
-                    });
+                    oCell.detachBrowserEvent("paste", this.handleCellPaste, this);
+                    oCell.attachBrowserEvent("paste", this.handleCellPaste, this);
                 });
             });
         },
@@ -68,28 +54,35 @@ sap.ui.define([
         /* ================ */
 
         attachFocusIn() {
-            this.$().focusin(() => {
-                setTimeout(() => {
-                    const oField = this.$().find('.sapMInputFocused')[0];
-                    this.sCurrentFocussedID = oField?.id ?? "";
-                }, 100);
-            });
+            this.$().off("focusin", this.fnHandleFocusIn).on("focusin", this.fnHandleFocusIn);
         },
 
         attachKeyDown() {
-            this.$().on("keydown", (oEvent) => {
-                if (oEvent.which === jQuery.sap.KeyCodes.TAB) {
-                    const bHandled = this.tab(oEvent.shiftKey);
-                    if (bHandled) {
-                        oEvent.preventDefault();
-                        oEvent.stopPropagation();
-                    }
-                }
-            });
+            this.$().off("keydown", this.fnHandleKeyDown).on("keydown", this.fnHandleKeyDown);
         },
 
         focusFirstCell() {
             this.bFocusFirstCell = true;
+        },
+
+        handleCellPaste(oEvent) {
+            oEvent.stopPropagation();
+            oEvent.preventDefault();
+
+            const sText = (oEvent.originalEvent || oEvent).clipboardData.getData("text/plain");
+            const oDOMCell = jQuery.sap.domById(oEvent.currentTarget?.id);
+            const oInsertCell = jQuery("#" + oDOMCell.id).control()[0];
+            const sItemPath = this.getBindingPath("items");
+
+            if (!oInsertCell.getBindingContext()) {
+                oInsertCell.setValue(sText);
+            } else {
+                const sPathRow = oInsertCell.getBindingContext().getPath();
+                const iStartRowIndex = sPathRow.split(sItemPath + "/")[1];
+                const sStartProperty = oInsertCell.getBindingPath('value');
+
+                this.insertRows(sText, this, iStartRowIndex, sStartProperty);
+            }
         },
 
         handleFocusFirstCell() {
@@ -107,6 +100,29 @@ sap.ui.define([
                     this.bFocusFirstCell = false;
                 }, 500);
             }
+        },
+
+        handleFocusIn() {
+            setTimeout(() => {
+                const oField = this.$().find('.sapMInputFocused')[0];
+                this.sCurrentFocussedID = oField?.id ?? "";
+            }, 100);
+        },
+
+        handleKeyDown(oEvent) {
+            if (oEvent.which === jQuery.sap.KeyCodes.TAB) {
+                const bHandled = this.tab(oEvent.shiftKey);
+                if (bHandled) {
+                    oEvent.preventDefault();
+                    oEvent.stopPropagation();
+                }
+            }
+        },
+
+        handleTablePaste(oEvent) {
+            oEvent.preventDefault();
+            const sText = (oEvent.originalEvent || oEvent).clipboardData.getData("text/plain");
+            this.insertRows(sText, this);
         },
 
         insertRows(sText, oTable, iStartRowIndex = 0, sStartProperty) {
