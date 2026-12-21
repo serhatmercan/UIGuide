@@ -1,3 +1,4 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<!-- Legacy Pattern: sap.m.MessagePage (deprecated since 1.112) — use sap.m.IllustratedMessage, see UI Rule 14.3 -->
 	<MessagePage description="{i18n>description}" icon="sap-icon://hint" text="{i18n>text}" title="{i18n>title}"/>
 </core:FragmentDefinition>
