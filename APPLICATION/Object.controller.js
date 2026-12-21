@@ -148,10 +148,10 @@ sap.ui.define([
                 try {
                     const oData = await this.onReadAssociation(sPath, oExpand, oModel);
                     this.setViewData(sPath, oData, oViewModel);
+
+                    this.onFireToShowMessages();
                 } catch (oError) {
                     this.showError(oError);
-                } finally {
-                    this.onFireToShowMessages();
                 }
             }
         },
