@@ -50,6 +50,7 @@ sap.ui.define([
 			];
 
 			this.byId("TSD")?.getBinding("items")?.filter(aFilters);
+			// Legacy Pattern: sap.ui.getCore().byId() (deprecated since 1.119) — use this.byId() or Element.getElementById(), see UI Rule 1.2
 			sap.ui.getCore().byId(sTSDID)?.getBinding("items")?.filter(aFilters, "Application");
 		},
 
@@ -63,6 +64,7 @@ sap.ui.define([
 			];
 
 			this.byId("TSD")?.getBinding("items")?.filter(aFilters);
+			// Legacy Pattern: sap.ui.getCore().byId() (deprecated since 1.119) — use this.byId() or Element.getElementById(), see UI Rule 1.2
 			sap.ui.getCore().byId(sTSDID)?.getBinding("items")?.filter(aFilters, "Application");
 		},
 
