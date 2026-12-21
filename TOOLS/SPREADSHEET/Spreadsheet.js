@@ -37,10 +37,12 @@ sap.ui.define([
 			};
 			const oSheet = new Spreadsheet(oSettings);
 
-			oRowBinding?.oList = oRowBinding?.oList?.map(oData => ({
-				...oData,
-				Description: oModel.getProperty(`/...VHSet('${oData.ID}')/Description`)
-			}));
+			if (oRowBinding?.oList) {
+				oRowBinding.oList = oRowBinding.oList.map(oData => ({
+					...oData,
+					Description: oModel.getProperty(`/...VHSet('${oData.ID}')/Description`)
+				}));
+			}
 
 			oSheet?.build()?.finally(() => oSheet.destroy());
 		},
