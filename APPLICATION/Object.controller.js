@@ -1,6 +1,6 @@
 sap.ui.define([
     "./BaseController",
-    "xxx/formatter",
+    "xxx/model/formatter",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
     "sap/ui/core/Messaging"
@@ -163,7 +163,7 @@ sap.ui.define([
 
             if (oBindingContext) {
                 oView.unbindElement();
-                oModel.deleteCreatedEntry(oBindingContext);
+                oModel.resetChanges([oBindingContext.getPath()], undefined, true);
                 oModel.resetChanges();
                 oModel.refresh(true, true);
             }
