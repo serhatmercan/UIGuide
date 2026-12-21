@@ -53,17 +53,18 @@ sap.ui.define([
 			const sMessage = new DOMParser()?.parseFromString(oResponseRaw, "text/xml")?.querySelector("message")?.textContent;
 		},
 
-		onUpload() {
+		async onUpload() {
 			const oFileUploader = this.byId("FileUploader");
 			const oModel = this.getModel();
 
 			if (oFileUploader.getValue() === "") {
 				MessageToast.show("Choose a File!");
 			} else {
+				const sToken = await oModel.securityTokenAvailable();
 				const aHeaderParameters = [
 					{ name: "SLUG", value: oFileUploader.getValue() + "~" + "XYZ" },
 					{ name: "Key", value: "123" },
-					{ name: "x-csrf-token", value: oModel.getSecurityToken() }
+					{ name: "x-csrf-token", value: sToken }
 				];
 
 				aHeaderParameters.forEach(oParameter => {
