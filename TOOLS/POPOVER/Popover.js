@@ -48,6 +48,7 @@ sap.ui.define([
 
 				this.oPopover = new Popover({
 					placement: oPlacementType.Bottom,
+					// Legacy Pattern: Popover enableScrolling (deprecated since 1.15.0) — use verticalScrolling and horizontalScrolling, see UI Rule 1.2
 					enableScrolling: false,
 					modal: true,
 					showHeader: false
