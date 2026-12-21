@@ -24,7 +24,6 @@ sap.ui.define([
         /* ============== */
 
         onACInformationItemDialog() {
-            this.oInformationItemDialog.close();
             this.oInformationItemDialog.destroy();
             this.oInformationItemDialog = null;
         },
@@ -42,6 +41,10 @@ sap.ui.define([
 
             aInformationItems.push(oInformationItem);
             oViewModel.setProperty("/InformationItems", aInformationItems);
+        },
+
+        onCloseInformationItemDialog() {
+            this.oInformationItemDialog.close();
         },
 
         onDeleteInformationItem(oEvent) {
