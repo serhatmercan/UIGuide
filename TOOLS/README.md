@@ -39,7 +39,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | FILEUPLOADER | FileUploader | sap.m / sap.ui.unified | x,j | C | Phase 2: upload token from `securityTokenAvailable` (`4cfc133`) |
 | FILTERBAR | FilterBar | sap.ui.comp.filterbar | x,j | C | |
 | FLEXBOX | FlexBox | sap.m | x,j | C | includes a Detail.fragment.xml |
-| FLEXIBLECOLUMNLAYOUT | FlexibleColumnLayout | sap.f / sap.uxap | x,j,m | A | full mini-app: Main/Detail/DetailX controllers+views, manifest.json, model.json, fragments/; Phase 2: deprecated APIs labeled (`70b7982`); read errors shown with `showError` (`988bfb6`) |
+| FLEXIBLECOLUMNLAYOUT | FlexibleColumnLayout | sap.f / sap.uxap | x,j,m | A | full mini-app: Main/Detail/DetailX controllers+views, manifest.json, model.json, fragments/; Phase 2: deprecated APIs labeled (`70b7982`); read errors shown with `showError` (`988bfb6`); shared BaseController required by its full module path (`59f2728`) |
 | FORM | Form | sap.ui.layout.form | x | C | |
 | FORMATTEDTEXT | FormattedText | sap.m | x | C | Phase 2: `{Mesaj}` renamed to `{Message}` (`72c6b36`) |
 | FRAGMENT | Fragment (concept demo) | sap.ui.core | x | C | |
