@@ -4,6 +4,7 @@
 		<content>
 			<VBox fitContainer="true">
 				<smartFilterBar:SmartFilterBar id="SFB" entitySet="...Set" initialized="onInitST"/>
+				<!-- Legacy Pattern: SmartTable useExportToExcel (deprecated since 1.100) — use enableExport, see UI Rule 1.2 -->
 				<smartTable:SmartTable id="ST" entitySet="...Set" enableAutoBinding="true" initiallyVisibleFields="ID,Value" requestAtLeastFields="ID" smartFilterId="SFB"
 					tableType="ResponsiveTable" useExportToExcel="false" useTablePersonalisation="false" beforeRebindTable="onBRT">
 					<Table id="Table" growing="true" growingScrollToLoad="true" growingThreshold="100">
