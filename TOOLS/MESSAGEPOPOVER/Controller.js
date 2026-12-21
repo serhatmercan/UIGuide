@@ -2,11 +2,11 @@
 sap.ui.define([
 	"com/serhatmercan/controller/BaseController",
 	"sap/m/MessageToast",
+	"sap/m/MessageItem",
 	"sap/m/MessagePopover",
-	"sap/m/MessagePopoverItem",
 	"sap/ui/core/message/Message",
 	"sap/ui/core/message/MessageType"
-], (BaseController, MessageToast, MessagePopover, MessagePopoverItem, Message, MessageType) => {
+], (BaseController, MessageToast, MessageItem, MessagePopover, Message, MessageType) => {
 	"use strict";
 
 	// Legacy Pattern: this file uses sap.ui.getCore().getMessageManager() throughout — see
@@ -54,7 +54,7 @@ sap.ui.define([
 				this.oMessagePopover = new MessagePopover({
 					items: {
 						path: "message>/",
-						template: new MessagePopoverItem({
+						template: new MessageItem({
 							description: "{message>description}",
 							type: "{message>type}",
 							title: "{message>message}"
