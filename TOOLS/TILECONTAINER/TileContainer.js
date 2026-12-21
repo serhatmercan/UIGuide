@@ -6,6 +6,7 @@ sap.ui.define([
 ], (BaseController, StandardTile, History, JSONModel) => {
     "use strict";
 
+    // Legacy Pattern: sap.m.StandardTile (deprecated since 1.50) — use sap.m.GenericTile, see UI Rule 1.2
     return BaseController.extend("xxx.controller.TileContainer", {
 
         /* ================= */
@@ -43,6 +44,7 @@ sap.ui.define([
 
         onNavBack() {
             const sPreviousHash = History?.getInstance()?.getPreviousHash();
+            // Legacy Pattern: getService("CrossApplicationNavigation") (deprecated since 1.120) — use getServiceAsync("Navigation") and { target: { shellHash: "#" } } instead of "#Shell-home", see UI Rule 14.4
             const oCrossAppNavigator = sap.ushell.Container?.getService("CrossApplicationNavigation");
 
             if (sPreviousHash || !oCrossAppNavigator?.isInitialNavigation()) {
