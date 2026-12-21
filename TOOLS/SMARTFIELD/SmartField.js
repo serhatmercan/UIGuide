@@ -6,6 +6,7 @@ sap.ui.define([
 ], (BaseController, JSONModel, Filter, FilterOperator) => {
 	"use strict";
 
+	// Legacy Pattern: sap.ui.getCore().getMessageManager() (deprecated since 1.118) — use sap/ui/core/Messaging, see UI Rule 9.3
 	return BaseController.extend("com.serhatmercan.Controller", {
 
 		/* ================= */
