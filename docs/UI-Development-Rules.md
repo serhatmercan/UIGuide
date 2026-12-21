@@ -1222,7 +1222,7 @@ showError(oError) {
 		.filter(oEntry => oEntry.getType() === MessageType.Error)
 		.pop();
 
-	Log.error("Request failed", oError?.statusCode);
+	Log.error("Request failed", String(oError?.statusCode ?? ""));
 	MessageBox.error(oMessage?.getMessage() || this.getText("errorOccurred"));
 }
 
@@ -2029,7 +2029,7 @@ The target decodes the key and then binds the view as in 7.3.
 - Pass the key, not the whole object. The target reads the current data.
 - The key is technical. Names and e-mail addresses do not belong in a URL (13.7).
 
-[`APPLICATION/Object.controller.js`](../APPLICATION/Object.controller.js) takes the key from a model and shows the weakness described here.
+[`APPLICATION/Object.controller.js`](../APPLICATION/Object.controller.js) reads the key from the route `Object/{ID}`; a second route `ObjectCreate` opens the same view for a new entry.
 
 ### 14.3 Handle an unknown route and a missing object with a not-found page
 
@@ -2768,13 +2768,13 @@ The rules leave some decisions to the project. Copy this table into the project'
 
 | Decision | Your project | Example: `APPLICATION/` |
 |---|---|---|
-| Minimum UI5 version (1.1) | `<version>` | 1.65.6 in the manifest; the code needs 1.118 (`Messaging`) |
+| Minimum UI5 version (1.1) | `<version>` | 1.118.0, set by `sap/ui/core/Messaging` |
 | Theme | `<theme>`; for new apps `sap_horizon` | Not set in the project; the runtime decides |
 | OData version (1.5) | `<V2 or V4>` | V2 |
 | Namespace (2.5) | `<namespace>` | `xxx`, a placeholder |
 | Path of the BaseController (4.1) | `<namespace>/controller/BaseController` | `xxx/controller/BaseController` |
 | Fixed files | `<files>` | `App.view.xml`; `App.controller.js` with message model and global busy logic; `Main.view.xml` |
-| BaseController helpers | `<methods by purpose>` | Models and navigation: `getModel`, `setModel`, `getRouter`, `onNavBack`. Texts: `getText`. Dialogs: `createDialog`. Collections: `setModelCollection`, `addModelCollectionItem`, `removeModelCollectionItem`, `getCollectionIndexFromEvent`, `onClearModel`. Messages: `getErrorMessage`, `onShowMessages`, `onFireToShowMessages`. Service calls: `onRead` and its variants, `onCreate`, `onUpdate`, `onDelete`, `onCallFunction`, `onSubmitChanges` |
+| BaseController helpers | `<methods by purpose>` | Models and navigation: `getModel`, `setModel`, `getRouter`, `onNavBack`. Texts: `getText`. Dialogs: `createDialog`. Collections: `setModelCollection`, `addModelCollectionItem`, `removeModelCollectionItem`, `getCollectionIndexFromEvent`, `onClearModel`. Messages: `getErrorMessage`, `showError`, `onShowMessages`, `onFireToShowMessages`. Service calls: `onRead` and its variants, `onCreate`, `onUpdate`, `onDelete`, `onCallFunction`, `onSubmitChanges` |
 | Languages (10.3) | `<languages>`, default English | English |
 | Dialogs (5.7) | `<policy>` | `createDialog` for reused dialogs; the item dialog in `Object.controller.js` is created for each entry and destroyed |
 | Busy state (9.6) | `<control or global>` | Global indicator for all requests, a project decision |
