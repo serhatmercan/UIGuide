@@ -113,6 +113,7 @@ sap.ui.define([
 		createGroupHeader(oGroup) {
 			return new GroupHeaderListItem({
 				title: oGroup.text,
+				// Legacy Pattern: GroupHeaderListItem upperCase (deprecated since 1.40.10, "the concept has been discarded") — omit the property, see UI Rule 1.2
 				upperCase: false
 			});
 		},
