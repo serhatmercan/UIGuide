@@ -41,6 +41,7 @@ sap.ui.define([
 			}
 
 			if (this.oDialog) {
+				// Legacy Pattern: deleteCreatedEntry() (deprecated since 1.95.0) — use resetChanges([sPath], undefined, true), see UI Rule 1.2
 				oModel.deleteCreatedEntry(this.oDialog.getBindingContext());
 
 				this.oDialog.unbindElement();
@@ -173,6 +174,7 @@ sap.ui.define([
 
 			if (oBindingContext) {
 				oView.unbindElement();
+				// Legacy Pattern: deleteCreatedEntry() (deprecated since 1.95.0) — use resetChanges([sPath], undefined, true), see UI Rule 1.2
 				oModel.deleteCreatedEntry(oBindingContext);
 				oModel.resetChanges();
 				oModel.refresh(true, true);
@@ -189,6 +191,7 @@ sap.ui.define([
 
 		getMyComponent() {
 			const sComponentId = sap.ui.core.Component.getOwnerIdFor(this.getView());
+			// Legacy Pattern: sap.ui.component() (deprecated since 1.56) — use Component.get() or Component.create(), see UI Rule 3.2
 			return sap.ui.component(sComponentId);
 		},
 
