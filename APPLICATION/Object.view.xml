@@ -8,13 +8,13 @@
     <ObjectPageLayout showFooter="{model>/ObjectFooterVisible}">
         <headerTitle>
             <core:Fragment
-                fragmentName="xxx.fragments.view.object.HeaderTitle"
+                fragmentName="xxx.fragments.object.HeaderTitle"
                 type="XML"
             />
         </headerTitle>
         <headerContent>
             <core:Fragment
-                fragmentName="xxx.fragments.view.object.HeaderContent"
+                fragmentName="xxx.fragments.object.HeaderContent"
                 type="XML"
             />
         </headerContent>
@@ -30,7 +30,7 @@
                     >
                         <blocks>
                             <core:Fragment
-                                fragmentName="xxx.fragments.view.object.Information"
+                                fragmentName="xxx.fragments.object.Information"
                                 type="XML"
                             />
                         </blocks>
@@ -48,7 +48,7 @@
                     >
                         <blocks>
                             <core:Fragment
-                                fragmentName="xxx.fragments.view.object.InformationItems"
+                                fragmentName="xxx.fragments.object.InformationItems"
                                 type="XML"
                             />
                         </blocks>
@@ -58,7 +58,7 @@
         </sections>
         <footer>
             <core:Fragment
-                fragmentName="xxx.fragments.view.object.Footer"
+                fragmentName="xxx.fragments.object.Footer"
                 type="XML"
             />
         </footer>
