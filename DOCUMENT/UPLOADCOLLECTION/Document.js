@@ -115,7 +115,7 @@ sap.ui.define([
 				.then(() => {
 					this.getModel("model").setProperty("/Documents", []);
 				})
-				.catch(() => { })
+				.catch(oError => this.showError(oError))
 				.finally(() => { });
 		},
 
@@ -284,7 +284,7 @@ sap.ui.define([
 
 			this.onCreate("/DeepIDSet", oDocument, this.getModel())
 				.then(() => this.uploadDocument())
-				.catch(() => { })
+				.catch(oError => this.showError(oError))
 				.finally(() => { });
 		},
 
@@ -297,7 +297,7 @@ sap.ui.define([
 				.then((oData) => {
 					this.getModel("model").setProperty("/Documents", oData.DocNumber !== "" ? [oData] : []);
 				})
-				.catch(() => { })
+				.catch(oError => this.showError(oError))
 				.finally(() => { });
 		},
 
