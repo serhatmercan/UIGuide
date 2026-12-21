@@ -49,13 +49,13 @@ sap.ui.define([
 		// Legacy Pattern: Fragment.byId(...) static lookup — prefer keeping a reference to the
 		// loaded fragment (as onShowDialog/onShowDialogII do with this.oDialog) instead.
 		onFilterDialogTable() {
-			this.createDialog("Dialog", "com.serhatmercan.fragment.Dialog").then(oDialog => {
+			this.createDialogII("Dialog", "com.serhatmercan.fragment.Dialog").then(oDialog => {
 				const aFilters = [
 					new Filter("Key", FilterOperator.EQ, "A"),
 					new Filter("Value", FilterOperator.EQ, "X")
 				];
 
-				Fragment.byId("Dialog", "Table").getBinding("items").filter(aFilters);
+				Fragment.byId(this.getView().getId(), "Table").getBinding("items").filter(aFilters);
 			});
 		},
 
@@ -115,7 +115,7 @@ sap.ui.define([
 			const oViewModel = this.getModel("model");
 			const sPath = oModel.createEntry("/...Set").getPath();
 
-			this.createDialog("Dialog", "com.sm.application.fragments.dialog.Dialog").then(oDialog => {
+			this.createDialogII("Dialog", "com.sm.application.fragments.dialog.Dialog").then(oDialog => {
 				oDialog.bindElement(sPath);
 
 				if (sType === "U") {
@@ -134,7 +134,7 @@ sap.ui.define([
 			const sDialogPath = this.getModel().createEntry("/...Set").getPath();
 			const oKey = this.getModel().createKey("/...Set", { ID: "X" });
 
-			this.createDialog("Dialog", "com.serhatmercan.fragment.Dialog").then(oDialog => {
+			this.createDialogII("Dialog", "com.serhatmercan.fragment.Dialog").then(oDialog => {
 				oDialog._header.addContentRight(new Button({
 					icon: "sap-icon://add",
 					tooltip: this.getText("save"),
