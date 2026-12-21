@@ -19,6 +19,7 @@ sap.ui.define([
 		/* ============== */
 
 		onGoToExternalApplication() {
+			// Legacy Pattern: getService("CrossApplicationNavigation") (deprecated since 1.120) — use getServiceAsync("Navigation"), see UI Rule 14.4
 			const oService = sap.ushell.Container.getService("CrossApplicationNavigation");
 			const oParams = {
 				ID: ["X"],
@@ -44,6 +45,7 @@ sap.ui.define([
 		},
 
 		onGoToExternalApplicationInNewTab() {
+			// Legacy Pattern: getService("CrossApplicationNavigation") (deprecated since 1.120) — use getServiceAsync("Navigation"), see UI Rule 14.4
 			const oService = sap.ushell.Container.getService("CrossApplicationNavigation");
 			const oHrefForExternal = oService.hrefForExternal({
 				target: {
@@ -71,6 +73,7 @@ sap.ui.define([
 		/* ================ */
 
 		getMyComponent() {
+			// Legacy Pattern: sap.ui.component() (deprecated since 1.56) — use Component.get() or Component.create(), see UI Rule 3.2
 			return sap.ui.component(sap.ui.core.Component.getOwnerIdFor(this.getView()));
 		},
 

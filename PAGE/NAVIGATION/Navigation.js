@@ -38,6 +38,7 @@ MessageBox.error(this.getText("checkAuthorization"), {
 	actions: [oMBAction.CLOSE],
 	emphasizedAction: oMBAction.CLOSE,
 	onClose: () => {
+		// Legacy Pattern: getService("CrossApplicationNavigation") (deprecated since 1.120) — use getServiceAsync("Navigation"), see UI Rule 14.4
 		sap.ushell.Container.getService("CrossApplicationNavigation").toExternal({
 			target: {
 				semanticObject: "#"
@@ -48,6 +49,7 @@ MessageBox.error(this.getText("checkAuthorization"), {
 return;
 
 // Go To Launchpad - 2
+// Legacy Pattern: getService("CrossApplicationNavigation") (deprecated since 1.120) — use getServiceAsync("Navigation"), see UI Rule 14.4
 const oCrossAppNavigator = sap.ushell.Container.getService("CrossApplicationNavigation");
 
 oCrossAppNavigator.toExternal({
@@ -57,6 +59,7 @@ oCrossAppNavigator.toExternal({
 });
 
 // Go To Launchpad - 3
+// Legacy Pattern: getService("CrossApplicationNavigation") (deprecated since 1.120) — use getServiceAsync("Navigation") and { target: { shellHash: "#" } } instead of "#Shell-home", see UI Rule 14.4
 const oCrossAppNavigatorII = sap.ushell.Container.getService("CrossApplicationNavigation");
 
 oCrossAppNavigatorII.toExternal({
