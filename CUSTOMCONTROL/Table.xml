@@ -1,4 +1,4 @@
-<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:cctable="com.sm.customcontrol">
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:cctable="com.serhatmercan.utils">
     <cctable:Table 
         id="Table" 
         items="{model>/Items}" 
