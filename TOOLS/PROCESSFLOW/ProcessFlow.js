@@ -46,6 +46,7 @@ sap.ui.define([
 						}
 					]
 				},
+				// Legacy Pattern: jQuery.sap.getModulePath() (deprecated since 1.58) — use sap.ui.require.toUrl(), see UI Rule 3.5
 				Nodes: [
 					{
 						ID: "0", Lane: "0", Children: [1], Company: "Demo Software", Date: "July 2013 - August 2013",
