@@ -24,7 +24,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | BUTTON | Button | sap.m | x,j | C | reviewed; stray empty comment removed |
 | CALENDARLEGEND | CalendarLegend | sap.ui.unified | x,j | C | two xml files (control + usage) |
 | CARD | Card | sap.f.cards | x | C | |
-| CAROUSEL | Carousel | sap.m | x,j | C | |
+| CAROUSEL | Carousel | sap.m | x,j | C | Phase 2: image is a placeholder, not shipped (`e4b2079`) |
 | CHARTCONTAINER | ChartContainer | sap.m + sap.viz / sap.suite.ui.commons | x,j | C | |
 | CHECKBOX | CheckBox | sap.m | x,j | C | |
 | COMBOBOX | ComboBox | sap.m | x,j | C | |
@@ -32,7 +32,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | CURRENCY | Currency (unified) | sap.m | x | C | |
 | DATE | DatePicker-adjacent Date helpers | sap.m | x,j | C | |
 | DATEPICKER | DatePicker | sap.m | x,j | C | |
-| DIALOG | Dialog / ConfirmDialog | sap.m | x,j | C | reviewed; escapeHandler leading-dot fixed, Fragment.byId usage labeled legacy; Phase 2: deprecated APIs labeled (`251952a`) |
+| DIALOG | Dialog / ConfirmDialog | sap.m | x,j | C | reviewed; escapeHandler leading-dot fixed, Fragment.byId usage labeled legacy; Phase 2: deprecated APIs labeled (`251952a`); `createDialogII` where an id and a module are passed (`5153a6a`) |
 | DYNAMICPAGE | DynamicPage | sap.f | x | C | |
 | DYNAMICSIDECONTENT | DynamicSideContent | sap.ui.layout | x | C | |
 | FEEDINPUT | FeedInput | sap.m | x,j | C | |
@@ -49,14 +49,14 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | GRID | Grid | sap.ui.layout | x | C | |
 | GRIDCONTAINER | GridContainer | sap.f | x,j | C | |
 | GRIDLIST | GridList | sap.f / sap.ui.layout.cssgrid | x | C | |
-| GRIDTABLE - UI | sap.ui.table.Table (drag/drop) | sap.ui.table | x,j | C | reviewed; getDragControl() arg removed, undefined `formatter` in factory() flagged; Phase 2: deprecated APIs labeled (`95b9543`) |
+| GRIDTABLE - UI | sap.ui.table.Table (drag/drop) | sap.ui.table | x,j | C | reviewed; getDragControl() arg removed, undefined `formatter` in factory() flagged; Phase 2: deprecated APIs labeled (`95b9543`); `deleteCreatedEntry` replaced by `resetChanges` (`d6e69af`) |
 | HBOX | HBox | sap.m | x | C | |
 | HORIZONTALLAYOUT | HorizontalLayout | sap.ui.layout | x,j | C | Phase 2: URL checked before `openWindow` (`b2b8e44`) |
 | HTML | HTML control | sap.ui.core | x,j | C | Phase 2: `MessageToast` imported (`c4b7d68`); `<iframe>` source encoded, inline `onLoad` removed (`1f75ecc`); `EventBus` and `Fragment` required, `unsubscribe` with the same listener (`cf7a7a0`) |
 | ICON | Icon | sap.m | x | C | |
 | ICONTABBAR | IconTabBar | sap.m | x,j | C | |
 | ILLUSTRATEDMESSAGE | IllustratedMessage | sap.m | x,j | C | |
-| IMAGE | Image | sap.m | x,j | C | includes Formatter.js; Phase 2: deprecated APIs labeled (`deac92b`) |
+| IMAGE | Image | sap.m | x,j | C | includes Formatter.js; Phase 2: deprecated APIs labeled (`deac92b`); `Image` with `alt` and `decorative="false"` added, placeholder image noted (`e6c4685`) |
 | INFOLABEL | InfoLabel | sap.m | x | C | |
 | INPUT | Input (+ value help / search help) | sap.m | x,j | A | multiple fragments (InputSHList, SmartSearchHelp) + Annotation.xml; reviewed, curly-quote typo fixed; Phase 2: deprecated APIs labeled (`3964c8d`) |
 | LABEL | Label | sap.m | x | C | |
@@ -74,7 +74,7 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | MULTICOMBOBOX | MultiComboBox | sap.m | x,j | C | |
 | MULTIINPUTTOKEN | MultiInput / Tokens | sap.m | x,j | A | reviewed; pointless getCore().byId() round-trips removed, getParameters->getParameter fixed, Fragment.xml noted as side-by-side reference of two dialog shapes (never loaded as-is), alpha-regex naming note added; Phase 2: deprecated APIs labeled (`6ed4a5d`) |
 | NAVIGATIONLIST | NavigationList | sap.m / sap.tnt | x,j | C | |
-| NETWORKGRAPH | Graph | sap.suite.ui.commons.networkgraph(.layout) | x,j | C | |
+| NETWORKGRAPH | Graph | sap.suite.ui.commons.networkgraph(.layout) | x,j | C | Phase 2: portraits are placeholders, not shipped (`1cab792`) |
 | NOTIFICATIONLIST | NotificationList(Item) | sap.m | x,j | C | |
 | OBJECTHEADER | ObjectHeader | sap.m (implicit, no wrapper) | x | C | bare snippet, no FragmentDefinition wrapper — intentional, matches TOOLBAR/TILECONTAINER pattern |
 | OBJECTIDENTIFIER | ObjectIdentifier | sap.m | x,j | C | |
@@ -91,8 +91,8 @@ Legend — **Type**: C = cookbook (reference snippet), A = app (runnable mini-ap
 | PROGRESSINDICATOR | ProgressIndicator | sap.m | x | C | |
 | RADIOBUTTON | RadioButton(Group) | sap.m | x,j | C | |
 | RATINGINDICATOR | RatingIndicator | sap.m | x | C | |
-| RESPONSIVETABLE - M | sap.m.Table | sap.m | x,j | C | reviewed; undefined `oModel`->`oViewModel` fixed, sap.ui.core.ValueState global replaced with proper import; Phase 2: Excel download through `openWindow` (`1fbdd6c`) |
-| RICHTEXTEDITOR | RichTextEditor | sap.ui.richtexteditor + sap.ui.comp.smartform | x,j | C | Phase 2: declarative `RichTextEditor` example added (`6f7d4cb`); deprecated APIs labeled, `TinyMCE6` marked VERSION-DEPENDENT (`8406dff`) |
+| RESPONSIVETABLE - M | sap.m.Table | sap.m | x,j | C | reviewed; undefined `oModel`->`oViewModel` fixed, sap.ui.core.ValueState global replaced with proper import; Phase 2: Excel download through `openWindow` (`1fbdd6c`); `deleteCreatedEntry` replaced by `resetChanges` (`9e42dd4`) |
+| RICHTEXTEDITOR | RichTextEditor | sap.ui.richtexteditor + sap.ui.comp.smartform | x,j | C | Phase 2: declarative `RichTextEditor` example added (`6f7d4cb`); deprecated APIs labeled, `TinyMCE6` marked VERSION-DEPENDENT (`8406dff`); `{Mesaj}` renamed to `{Message}` (`2e2761d`) |
 | SCROLLCONTAINER | ScrollContainer | sap.m | x | C | |
 | SEARCHFIELD | SearchField | sap.m | x,j | C | |
 | SEGMENTEDBUTTON | SegmentedButton | sap.m | x,j | C | |
