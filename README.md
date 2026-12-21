@@ -43,7 +43,7 @@ This repo spans multiple SAPUI5 generations on purpose. Legacy APIs (`sap.ui.get
 | Folder | What it is |
 |---|---|
 | [`TOOLS/`](TOOLS/README.md) | One folder per SAPUI5 control (123 in total) — the bulk of the repo. See its own index for the full per-control breakdown (control, library, cookbook vs. app, notes). |
-| `APPLICATION/` | Shared application shell: `Component.js`, `App.controller.js`/`.view.xml`, `BaseController.js`, `Main.controller.js`/`.view.xml`, `Object.controller.js`/`.view.xml` (routes `Object` with the key `Object/{ID}` and `ObjectCreate`), `NotFound`, `CRUD.js`, `manifest.json`, and fragments under `fragments/<area>/`. Treated as high-risk shared infrastructure — not modified casually. |
+| `APPLICATION/` | Shared application shell: `Component.js`, `App.controller.js`/`.view.xml`, `BaseController.js`, `Main.controller.js`/`.view.xml`, `Object.controller.js`/`.view.xml` (routes `Object` with the key `Object/{ID}` and `ObjectCreate`), `NotFound`, `CRUD.js`, `model/formatter.js`, `manifest.json`, and fragments under `fragments/<area>/`. `Component.js` also requires `xxx/model/models` (the device model), which is not part of this snapshot. Treated as high-risk shared infrastructure — not modified casually. |
 | `ANALYTICALLISTPAGE/` | Fiori Elements Analytical List Page: annotation.xml, manifest.json, and a CDS view definition (`CDS.txt`). |
 | `ANNOTATION/` | Standalone OData annotation XML reference. |
 | `BIND/` | Data-binding cookbook (`Bind.js` + a `Dialog.xml` binding example). |
