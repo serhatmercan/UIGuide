@@ -58,7 +58,7 @@ Coding rules: docs/UI-Development-Rules.md (applies to new and modified code; se
   written; new examples use `com.serhatmercan.*`.
 - No file headers; a standalone script may open with a short `/* */` block
   saying what it is and how to run it. Comments are Title Case step labels
-  (`// Handle Error`) or a non-obvious constraint, never a restatement.
+  (`// Load Documents`) or a non-obvious constraint, never a restatement.
 - FORMAT/Formatter.js functions carry `/* => call(args) <= result */`.
   Fences: `js`, `xml`, `json`, `properties`; untagged for trees.
 
