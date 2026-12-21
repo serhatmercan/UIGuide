@@ -332,6 +332,7 @@ sap.ui.define([
 
 			aItems?.forEach(oItem => {
 				const bFlag = oModel.getProperty(oItem?.getBindingContextPath() + "/Flag") === "X";
+				// Legacy Pattern: sap.ui.getCore().byId() (deprecated since 1.119) — use this.byId() or Element.getElementById(), see UI Rule 1.2
 				const oRow = sap.ui.getCore().byId(oItem.$().find(".sapMCb").attr("id"));
 				const oCell = oItem?.getCells()?.find(oCell => oCell?.getBinding("text")?.getPath() === "ID");
 
