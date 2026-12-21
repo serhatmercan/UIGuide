@@ -187,6 +187,7 @@ sap.ui.define([
 					type: ButtonType.Emphasized,
 					enabled: false,
 					press: () => {
+						// Legacy Pattern: sap.ui.getCore().byId() (deprecated since 1.119) — use this.byId() or Element.getElementById(), see UI Rule 1.2
 						const oTextArea = sap.ui.getCore().byId("TextArea");
 
 						this.addNote(oTextArea.getValue());
@@ -198,6 +199,7 @@ sap.ui.define([
 				endButton: new Button({
 					text: "Cancel",
 					press: () => {
+						// Legacy Pattern: sap.ui.getCore().byId() (deprecated since 1.119) — use this.byId() or Element.getElementById(), see UI Rule 1.2
 						sap.ui.getCore().byId("TextArea").setValue("");
 						oTextAreaDialog.close();
 					}
@@ -235,6 +237,7 @@ sap.ui.define([
 						name: sFragmentName,
 						controller: this
 					}).then(oFragment => {
+						// Legacy Pattern: jQuery.sap.syncStyleClass() (deprecated since 1.58) — use sap/ui/core/syncStyleClass, see UI Rule 3.5
 						jQuery.sap.syncStyleClass(sContentDensityClass, oView, oFragment);
 						oView.addDependent(oFragment);
 						fnResolve(oFragment);
