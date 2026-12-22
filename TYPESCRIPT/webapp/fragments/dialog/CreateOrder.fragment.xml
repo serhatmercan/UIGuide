@@ -1,0 +1,51 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core"
+	xmlns:form="sap.ui.layout.form">
+	<Dialog
+		id="CreateOrderDialog"
+		title="{i18n>createOrderTitle}"
+		contentWidth="30rem">
+		<content>
+			<form:SimpleForm
+				id="CreateOrderForm"
+				layout="ColumnLayout"
+				editable="true">
+				<form:content>
+					<Label
+						text="{i18n>customerName}"
+						required="true" />
+					<Input
+						id="NewCustomerName"
+						value="{CustomerName}" />
+					<Label text="{i18n>orderDate}" />
+					<DatePicker
+						id="NewOrderDate"
+						value="{OrderDate}" />
+					<Label text="{i18n>netAmount}" />
+					<Input
+						id="NewNetAmount"
+						value="{NetAmount}"
+						textAlign="End" />
+					<Label text="{i18n>currency}" />
+					<Input
+						id="NewCurrency"
+						value="{Currency}" />
+				</form:content>
+			</form:SimpleForm>
+		</content>
+		<beginButton>
+			<Button
+				id="CreateOrderSaveButton"
+				text="{i18n>save}"
+				type="Emphasized"
+				press=".onSaveCreateOrder" />
+		</beginButton>
+		<endButton>
+			<Button
+				id="CreateOrderCancelButton"
+				text="{i18n>cancel}"
+				press=".onCancelCreateOrder" />
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

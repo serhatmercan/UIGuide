@@ -16,6 +16,7 @@
 				</f:heading>
 				<f:actions>
 					<Button
+						id="MessagesButton"
 						text="{= ${message>/}.length }"
 						icon="sap-icon://message-popup"
 						tooltip="{i18n>showMessages}"
@@ -30,7 +31,10 @@
 				id="Orders"
 				items="{
 					path: '/Orders',
-					parameters: { $count: true }
+					parameters: {
+						$count: true,
+						$$updateGroupId: 'orderCreate'
+					}
 				}"
 				ariaLabelledBy="OrdersTitle"
 				growing="true"
@@ -44,6 +48,11 @@
 							id="OrdersTitle"
 							level="H2"
 							text="{i18n>orderListTitle}" />
+						<ToolbarSpacer />
+						<Button
+							id="CreateButton"
+							text="{i18n>create}"
+							press=".onCreateOrder" />
 					</OverflowToolbar>
 				</headerToolbar>
 				<columns>
