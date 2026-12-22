@@ -3,6 +3,8 @@ import type ResourceBundle from "sap/base/i18n/ResourceBundle";
 import type { Button$PressEvent } from "sap/m/Button";
 import MessageBox from "sap/m/MessageBox";
 import type MessagePopover from "sap/m/MessagePopover";
+import type Control from "sap/ui/core/Control";
+import ControlMessageProcessor from "sap/ui/core/message/ControlMessageProcessor";
 import type Message from "sap/ui/core/message/Message";
 import MessageType from "sap/ui/core/message/MessageType";
 import Messaging from "sap/ui/core/Messaging";
@@ -54,8 +56,13 @@ export default abstract class BaseController extends Controller {
 
 	public async submitChanges(groupId: string): Promise<boolean> {
 		const model = this.getModel();
+		const messages = Messaging.getMessageModel().getData() as Message[];
 
-		Messaging.removeAllMessages();
+		if (this.getValidationMessages().some((message) => message.getType() === MessageType.Error)) {
+			await this.openMessages();
+			return false;
+		}
+		Messaging.removeMessages(messages.filter((message) => message.getMessageProcessor() === model));
 		try {
 			await model.submitBatch(groupId);
 		} catch (error) {
@@ -70,12 +77,7 @@ export default abstract class BaseController extends Controller {
 	}
 
 	public async onShowMessages(event: Button$PressEvent): Promise<void> {
-		const button = event.getSource();
-
-		this.messagePopover ??= this.loadFragment({
-			name: "com.serhatmercan.orders.fragments.message.MessagePopover"
-		}) as Promise<MessagePopover>;
-		(await this.messagePopover).toggle(button);
+		(await this.getMessagePopover()).toggle(event.getSource());
 	}
 
 	public onNavBack(): void {
@@ -84,5 +86,30 @@ export default abstract class BaseController extends Controller {
 		} else {
 			this.getRouter().navTo("OrderList", {}, true);
 		}
+	}
+
+	// Messages of failed type checks and constraints; the OData model has its own processor
+	protected getValidationMessages(): Message[] {
+		const messages = Messaging.getMessageModel().getData() as Message[];
+
+		return messages.filter((message) => message.getMessageProcessor() instanceof ControlMessageProcessor);
+	}
+
+	// Views that submit changes carry a message button with the ID MessagesButton
+	private async openMessages(): Promise<void> {
+		const button = this.byId("MessagesButton") as Control | undefined;
+
+		if (button) {
+			(await this.getMessagePopover()).openBy(button);
+		} else {
+			this.showError();
+		}
+	}
+
+	private getMessagePopover(): Promise<MessagePopover> {
+		this.messagePopover ??= this.loadFragment({
+			name: "com.serhatmercan.orders.fragments.message.MessagePopover"
+		}) as Promise<MessagePopover>;
+		return this.messagePopover;
 	}
 }
