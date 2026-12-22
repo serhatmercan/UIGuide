@@ -1,0 +1,19 @@
+<mvc:View
+	controllerName="com.serhatmercan.orders.controller.NotFound"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc">
+	<Page
+		id="NotFoundPage"
+		title="{i18n>notFoundTitle}">
+		<IllustratedMessage
+			description="{i18n>notFoundDescription}"
+			illustrationType="sapIllus-PageNotFound"
+			title="{i18n>notFoundTitle}">
+			<additionalContent>
+				<Button
+					text="{i18n>toOrderList}"
+					press=".onPressOrderList" />
+			</additionalContent>
+		</IllustratedMessage>
+	</Page>
+</mvc:View>

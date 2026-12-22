@@ -1,0 +1,38 @@
+<mvc:View
+	controllerName="com.serhatmercan.orders.controller.Order"
+	xmlns="sap.m"
+	xmlns:f="sap.f"
+	xmlns:mvc="sap.ui.core.mvc">
+	<f:DynamicPage
+		id="OrderPage"
+		toggleHeaderOnTitleClick="false">
+		<f:title>
+			<f:DynamicPageTitle>
+				<f:breadcrumbs>
+					<Breadcrumbs>
+						<Link
+							text="{i18n>orderListTitle}"
+							press=".onNavBack" />
+					</Breadcrumbs>
+				</f:breadcrumbs>
+				<f:heading>
+					<Title
+						text="{OrderID}"
+						level="H1" />
+				</f:heading>
+				<f:expandedContent>
+					<Text text="{CustomerName}" />
+				</f:expandedContent>
+				<f:actions>
+					<Button
+						text="{= ${message>/}.length }"
+						icon="sap-icon://message-popup"
+						tooltip="{i18n>showMessages}"
+						type="Emphasized"
+						visible="{= ${message>/}.length > 0 }"
+						press=".onShowMessages" />
+				</f:actions>
+			</f:DynamicPageTitle>
+		</f:title>
+	</f:DynamicPage>
+</mvc:View>

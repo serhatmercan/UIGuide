@@ -1,0 +1,101 @@
+<mvc:View
+	controllerName="com.serhatmercan.orders.controller.OrderList"
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core"
+	xmlns:f="sap.f"
+	xmlns:mvc="sap.ui.core.mvc">
+	<f:DynamicPage
+		id="OrderListPage"
+		toggleHeaderOnTitleClick="false">
+		<f:title>
+			<f:DynamicPageTitle>
+				<f:heading>
+					<Title
+						level="H1"
+						text="{i18n>orderListTitle}" />
+				</f:heading>
+				<f:actions>
+					<Button
+						text="{= ${message>/}.length }"
+						icon="sap-icon://message-popup"
+						tooltip="{i18n>showMessages}"
+						type="Emphasized"
+						visible="{= ${message>/}.length > 0 }"
+						press=".onShowMessages" />
+				</f:actions>
+			</f:DynamicPageTitle>
+		</f:title>
+		<f:content>
+			<Table
+				id="Orders"
+				items="{
+					path: '/Orders',
+					parameters: { $count: true }
+				}"
+				ariaLabelledBy="OrdersTitle"
+				growing="true"
+				growingScrollToLoad="true"
+				growingThreshold="20"
+				noDataText="{i18n>noOrders}"
+				updateFinished=".onUpdateFinishedOrders">
+				<headerToolbar>
+					<OverflowToolbar>
+						<Title
+							id="OrdersTitle"
+							level="H2"
+							text="{i18n>orderListTitle}" />
+					</OverflowToolbar>
+				</headerToolbar>
+				<columns>
+					<Column>
+						<Text text="{i18n>columnOrder}" />
+					</Column>
+					<Column>
+						<Text text="{i18n>columnCustomer}" />
+					</Column>
+					<Column
+						demandPopin="true"
+						minScreenWidth="Tablet">
+						<Text text="{i18n>columnOrderDate}" />
+					</Column>
+					<Column
+						demandPopin="true"
+						minScreenWidth="Tablet">
+						<Text text="{i18n>columnStatus}" />
+					</Column>
+					<Column hAlign="End">
+						<Text text="{i18n>columnNetAmount}" />
+					</Column>
+				</columns>
+				<items>
+					<ColumnListItem
+						type="Navigation"
+						press=".onPressOrder">
+						<cells>
+							<ObjectIdentifier title="{OrderID}" />
+							<Text text="{CustomerName}" />
+							<Text
+								core:require="{ DateType: 'sap/ui/model/odata/type/Date' }"
+								text="{
+									path: 'OrderDate',
+									type: 'DateType',
+									formatOptions: { style: 'medium' }
+								}" />
+							<ObjectStatus
+								text="{= ${Status} === 'A' ? ${i18n>statusApproved} : ${i18n>statusNew} }"
+								state="{= ${Status} === 'A' ? 'Success' : 'None' }" />
+							<ObjectNumber
+								core:require="{ CurrencyType: 'sap/ui/model/type/Currency' }"
+								number="{
+									parts: ['NetAmount', 'Currency'],
+									type: 'CurrencyType',
+									formatOptions: { showMeasure: false }
+								}"
+								unit="{Currency}" />
+						</cells>
+					</ColumnListItem>
+				</items>
+			</Table>
+		</f:content>
+	</f:DynamicPage>
+</mvc:View>

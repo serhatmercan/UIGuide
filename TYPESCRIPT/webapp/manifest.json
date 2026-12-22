@@ -65,6 +65,48 @@
 			"viewName": "com.serhatmercan.orders.view.App",
 			"type": "XML",
 			"id": "app"
+		},
+		"routing": {
+			"config": {
+				"routerClass": "sap.m.routing.Router",
+				"type": "View",
+				"viewType": "XML",
+				"path": "com.serhatmercan.orders.view",
+				"controlId": "app",
+				"controlAggregation": "pages",
+				"bypassed": {
+					"target": "NotFound"
+				}
+			},
+			"routes": [
+				{
+					"name": "OrderList",
+					"pattern": "",
+					"target": "OrderList"
+				},
+				{
+					"name": "Order",
+					"pattern": "orders/{orderId}",
+					"target": "Order"
+				}
+			],
+			"targets": {
+				"OrderList": {
+					"id": "OrderList",
+					"name": "OrderList",
+					"level": 1
+				},
+				"Order": {
+					"id": "Order",
+					"name": "Order",
+					"level": 2
+				},
+				"NotFound": {
+					"id": "NotFound",
+					"name": "NotFound",
+					"transition": "show"
+				}
+			}
 		}
 	}
 }
