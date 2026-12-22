@@ -5,6 +5,12 @@ Coding rules: docs/UI-Development-Rules.md (applies to new and modified code; se
 ## Purpose and scope
 - Code-first SAPUI5 cookbook spanning several UI5 generations; a reference,
   not a runnable project. Add no root `package.json` or build.
+- Exception `TYPESCRIPT/`: an OData V4 app in TypeScript with its own
+  `package.json`, `package-lock.json`, `tsconfig.json` and build (OpenUI5
+  1.148). Before each commit there, run `npm run typecheck`, `npm run lint`,
+  `npm run ui5lint`, `npm run build` and `npm test`, and check that the
+  lockfile has only registry.npmjs.org URLs. No `.npmrc` and no tokens in
+  the folder; never run `npm audit fix --force`.
 - Legacy APIs, commented-out alternatives and near-duplicate examples are
   content: never modernize, merge or delete them for style; fix only
   deterministic defects (undeclared `xmlns`, wrong events, broken bindings).
@@ -57,19 +63,24 @@ Coding rules: docs/UI-Development-Rules.md (applies to new and modified code; se
   `APPLICATION/BaseController.js` use `./BaseController`. New code uses
   the full path. Never copy BaseController. Namespaces stay as
   written; new examples use `com.serhatmercan.*`.
+- `TYPESCRIPT/` has its own V4 BaseController,
+  `com/serhatmercan/orders/controller/BaseController`; it is not a copy.
+  Its public signatures stay stable, like those of
+  `APPLICATION/BaseController.js`. The app's files use tabs.
 - No file headers; a standalone script may open with a short `/* */` block
   saying what it is and how to run it. Comments are Title Case step labels
   (`// Load Documents`) or a non-obvious constraint, never a restatement.
 - FORMAT/Formatter.js functions carry `/* => call(args) <= result */`.
-  Fences: `js`, `xml`, `json`, `properties`; untagged for trees.
+  Fences: `js`, `ts`, `xml`, `json`, `properties`; untagged for trees.
 
 ## Links
 - Relative links; link text is the repo-root path in backticks, also from
   subfolders: ``[`APPLICATION/BaseController.js`](../APPLICATION/BaseController.js)``.
   In-page anchors use the heading text. Code comments name files by
   repo-root path, same-file methods by name, sections by quoted heading.
-- External links: SAP documentation (ui5.sap.com, help.sap.com), OpenUI5
-  (github.com/SAP/openui5), sibling guides.
+- External links: SAP documentation (ui5.sap.com, help.sap.com), SAP and
+  SAP-samples on GitHub (github.com/SAP/, github.com/SAP-samples/, which
+  includes OpenUI5), UI5 tooling pages (ui5.github.io), sibling guides.
 
 ## Review status
 - "Review status" in README.md is the record; the TOOLS/README.md Notes
