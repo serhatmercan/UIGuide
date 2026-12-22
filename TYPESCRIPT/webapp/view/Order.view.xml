@@ -1,16 +1,20 @@
 <mvc:View
 	controllerName="com.serhatmercan.orders.controller.Order"
 	xmlns="sap.m"
+	xmlns:core="sap.ui.core"
 	xmlns:f="sap.f"
+	xmlns:form="sap.ui.layout.form"
 	xmlns:mvc="sap.ui.core.mvc">
 	<f:DynamicPage
 		id="OrderPage"
+		showFooter="{view>/IsEditable}"
 		toggleHeaderOnTitleClick="false">
 		<f:title>
 			<f:DynamicPageTitle>
 				<f:breadcrumbs>
 					<Breadcrumbs>
 						<Link
+							id="OrderListLink"
 							text="{i18n>orderListTitle}"
 							press=".onNavBack" />
 					</Breadcrumbs>
@@ -25,14 +29,164 @@
 				</f:expandedContent>
 				<f:actions>
 					<Button
+						id="MessagesButton"
 						text="{= ${message>/}.length }"
 						icon="sap-icon://message-popup"
 						tooltip="{i18n>showMessages}"
-						type="Emphasized"
 						visible="{= ${message>/}.length > 0 }"
 						press=".onShowMessages" />
+					<Button
+						id="EditButton"
+						text="{i18n>edit}"
+						type="Emphasized"
+						visible="{= !${view>/IsEditable} }"
+						press=".onEdit" />
 				</f:actions>
 			</f:DynamicPageTitle>
 		</f:title>
+		<f:header>
+			<f:DynamicPageHeader>
+				<FlexBox wrap="Wrap">
+					<ObjectStatus
+						text="{= ${Status} === 'A' ? ${i18n>statusApproved} : ${i18n>statusNew} }"
+						title="{i18n>status}"
+						state="{= ${Status} === 'A' ? 'Success' : 'None' }"
+						class="sapUiMediumMarginEnd" />
+					<ObjectAttribute
+						core:require="{ DateType: 'sap/ui/model/odata/type/Date' }"
+						text="{
+							path: 'OrderDate',
+							type: 'DateType',
+							formatOptions: { style: 'medium' }
+						}"
+						title="{i18n>orderDate}"
+						class="sapUiMediumMarginEnd" />
+					<ObjectAttribute
+						core:require="{ CurrencyType: 'sap/ui/model/type/Currency' }"
+						text="{
+							parts: ['NetAmount', 'Currency'],
+							type: 'CurrencyType'
+						}"
+						title="{i18n>netAmount}" />
+				</FlexBox>
+			</f:DynamicPageHeader>
+		</f:header>
+		<f:content>
+			<VBox>
+				<form:SimpleForm
+					id="OrderForm"
+					layout="ColumnLayout"
+					title="{i18n>titleGeneral}"
+					editable="{view>/IsEditable}">
+					<form:content>
+						<Label
+							text="{i18n>customerName}"
+							required="true" />
+						<Input
+							id="CustomerName"
+							value="{CustomerName}"
+							editable="{view>/IsEditable}" />
+						<Label text="{i18n>orderDate}" />
+						<DatePicker
+							id="OrderDate"
+							value="{OrderDate}"
+							editable="{view>/IsEditable}" />
+						<Label text="{i18n>netAmount}" />
+						<Input
+							id="NetAmount"
+							value="{NetAmount}"
+							textAlign="End"
+							editable="{view>/IsEditable}" />
+						<Label text="{i18n>currency}" />
+						<Input
+							id="Currency"
+							value="{Currency}"
+							editable="{view>/IsEditable}" />
+						<Label text="{i18n>comment}" />
+						<TextArea
+							id="Comment"
+							value="{Comment}"
+							rows="3"
+							editable="{view>/IsEditable}" />
+					</form:content>
+				</form:SimpleForm>
+				<Table
+					id="Items"
+					items="{
+						path: 'Items',
+						parameters: { $$updateGroupId: 'orderChanges' }
+					}"
+					ariaLabelledBy="ItemsTitle"
+					noDataText="{i18n>noItems}">
+					<headerToolbar>
+						<OverflowToolbar>
+							<Title
+								id="ItemsTitle"
+								level="H2"
+								text="{i18n>titleItems}" />
+							<ToolbarSpacer />
+							<Button
+								id="AddItemButton"
+								icon="sap-icon://add"
+								tooltip="{i18n>addItem}"
+								visible="{view>/IsEditable}"
+								press=".onAddItem" />
+						</OverflowToolbar>
+					</headerToolbar>
+					<columns>
+						<Column>
+							<Text
+								id="ProductColumn"
+								text="{i18n>columnProduct}" />
+						</Column>
+						<Column hAlign="End">
+							<Text
+								id="QuantityColumn"
+								text="{i18n>columnQuantity}" />
+						</Column>
+						<Column
+							visible="{view>/IsEditable}"
+							hAlign="End">
+							<core:InvisibleText text="{i18n>columnActions}" />
+						</Column>
+					</columns>
+					<items>
+						<ColumnListItem>
+							<cells>
+								<Input
+									value="{Product}"
+									ariaLabelledBy="ProductColumn"
+									editable="{view>/IsEditable}" />
+								<Input
+									description="{Unit}"
+									value="{Quantity}"
+									ariaLabelledBy="QuantityColumn"
+									textAlign="End"
+									editable="{view>/IsEditable}" />
+								<Button
+									icon="sap-icon://delete"
+									tooltip="{i18n>deleteItem}"
+									type="Transparent"
+									press=".onDeleteItem" />
+							</cells>
+						</ColumnListItem>
+					</items>
+				</Table>
+			</VBox>
+		</f:content>
+		<f:footer>
+			<OverflowToolbar>
+				<ToolbarSpacer />
+				<Button
+					id="SaveButton"
+					text="{i18n>save}"
+					type="Emphasized"
+					press=".onSave" />
+				<Button
+					id="CancelButton"
+					text="{i18n>cancel}"
+					press=".onCancel" />
+			</OverflowToolbar>
+		</f:footer>
 	</f:DynamicPage>
 </mvc:View>
