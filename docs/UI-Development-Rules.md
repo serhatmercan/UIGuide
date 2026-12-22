@@ -2871,7 +2871,7 @@ export default class App extends BaseController {
 }
 ```
 
-- Import UI5 modules by their module path (`sap/m/MessageToast`) and your own by the full namespace path, never by a relative path.
+- Import UI5 modules by their module path (`sap/m/MessageToast`) and your own app modules by the full namespace path, never by a relative path. Test modules import other modules of the same test suite relatively, as in SAP's [walkthrough in TypeScript](https://ui5.sap.com/#/topic/750c8c1e2ec1479ea58a4aaf9ee2ab82) (steps 27 and 28).
 - Use `import type` for a module that only gives a type. The import then disappears from the build, and no module is loaded for it.
 - The type definitions come in two flavours. The FAQ recommends `types`, which expects ES module imports; the legacy `ts-types` allow global names such as `sap.m.Button` and are not recommended.
 
