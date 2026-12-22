@@ -12,17 +12,21 @@
 		"build": "ui5 build --clean-dest",
 		"typecheck": "tsc --noEmit",
 		"lint": "eslint .",
-		"ui5lint": "ui5lint"
+		"ui5lint": "ui5lint",
+		"test": "ui5-test-runner --url http://localhost:8081/test/testsuite.qunit.html --start \"node node_modules/@ui5/cli/bin/ui5.cjs serve --port 8081\" --start-timeout 60000 --ci --no-npm-install"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@openui5/types": "1.148.11",
 		"@sap-ux/ui5-middleware-fe-mockserver": "^2.4.20",
+		"@types/qunit": "2.5.4",
 		"@ui5/cli": "^4.1.0",
 		"@ui5/linter": "^1.23.10",
 		"eslint": "^10.17.0",
+		"puppeteer": "^26.3.0",
 		"typescript": "~6.0.3",
 		"typescript-eslint": "^8.76.0",
+		"ui5-test-runner": "^5.14.3",
 		"ui5-tooling-transpile": "^3.14.2"
 	}
 }
