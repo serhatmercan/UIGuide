@@ -14,12 +14,23 @@
 - **Reusable patterns** — `FORMAT/Formatter.js` (formatter library), `BIND/` (data-binding cookbook), `PROMISE/` (async patterns), `CUSTOMCONTROL/` (extending `sap.m.Table`).
 - **Legacy *and* modern UI5 side by side** — deliberately preserved rather than modernized away (see [Legacy vs. modern patterns](#legacy-vs-modern-patterns)).
 - **[`docs/UI-Development-Rules.md`](docs/UI-Development-Rules.md)** — the coding standard this repository applies to new and modified code.
+- **[`TYPESCRIPT/`](TYPESCRIPT/README.md)** — a runnable OData V4 app in TypeScript (OpenUI5 1.148) with a local mock service, unit and integration tests; the worked example of UI Rules sections 8 and 21.
 
 ## How to use this repository
 
 This is a reference, not a runnable project — there is no root `package.json` and no build. Find the
 control or pattern in the [`TOOLS/` index](TOOLS/README.md) or the [Structure](#structure) table
 below, open the folder, and copy the snippet into your own application.
+
+The one exception is [`TYPESCRIPT/`](TYPESCRIPT/README.md), an app that runs on its own with a local
+OData V4 mock, so it needs no backend and no SAP account:
+
+```
+cd TYPESCRIPT
+npm ci
+npm start
+npm test
+```
 
 Two things to know before copying:
 
@@ -61,6 +72,7 @@ This repo spans multiple SAPUI5 generations on purpose. Legacy APIs (`sap.ui.get
 | `PAGE/` | OData association (`ASSOCIATION/`) and routing (`NAVIGATION/`) mini-apps. |
 | `PROMISE/` | `Promise`/async patterns reference. |
 | `TEMPLATE/` | Minimal controller+view scaffold used as a starting point for new examples. |
+| [`TYPESCRIPT/`](TYPESCRIPT/README.md) | Runnable OData V4 app in TypeScript: order list, order page with edit, create and approve, a V4 `BaseController` of its own, the fe-mockserver as local service, QUnit and OPA5 tests. Its own `package.json`, `tsconfig.json` and build; the only folder with them. |
 | `UI5/` | Misc. core UI5 references: expression binding, `sap.m.MessageBox`-adjacent `Message.js`, `Path.js`, `Shell.js`, plus `BindingDiagnostics.js`, a DevTools console snippet that inventories OData list bindings. |
 | `docs/` | [`UI-Development-Rules.md`](docs/UI-Development-Rules.md) — the coding-standard rules this repo's *new* code follows (not retroactive — see below). |
 
@@ -100,6 +112,8 @@ names in these files are placeholders.
 ## Compatibility
 
 APPLICATION's `manifest.json` declares minUI5Version 1.118.0, the release that introduced `sap/ui/core/Messaging`, the newest API the app uses (raised from 1.65.6 in `c73c7f9`). Its `neo-app.json`, kept as a Neo-era historical reference, still pins 1.71.47; the two are not reconciled. Verify against your own target release, and don't read the `neo-app.json` number as authoritative or use it to justify a deprecation claim anywhere else in the repo.
+
+`TYPESCRIPT/` runs on OpenUI5 1.148 (`minUI5Version` 1.148.0), the long-term line of the cloud releases; on-premise systems usually run an older version, see UI Rule 0.5 in [`docs/UI-Development-Rules.md`](docs/UI-Development-Rules.md#05-read-rule-examples-as-contextual-snippets).
 
 ## Review status
 
@@ -142,10 +156,12 @@ The last two were inspected for those specific findings, not read line by line. 
 - Batch E2, error handling (UI Rule 9.1) — `6a52340`–`28116e9` (11 commits): every `catch` that was empty or held only `// Handle Error` now calls `this.showError(oError)`, except two cosmetic steps that log with `Log.error` (`TOOLS/HTML/Html.js`, `TOOLS/LISTSELECTOR/ListSelector.js`) and two SmartField lookups that ignore exactly a 404. Files: `APPLICATION/CRUD.js` (also the save example, `showError` instead of a toast), `APPLICATION/Object.controller.js`, `DOCUMENT/UPLOADCOLLECTION/Document.js`, `DOCUMENT/UPLOADSET/Document.js`, `PROMISE/Promise.js`, `TOOLS/FLEXIBLECOLUMNLAYOUT/` (both detail controllers), `TOOLS/SMARTFIELD/SmartField.js`, `TOOLS/SMARTFILTERBAR/SmartFilterBar.js`, `TOOLS/FORMATTEDTEXT/FormattedText.xml` (`{Message}`), `docs/UI-Development-Rules.md` (9.1)
 - Batch E2b, open points of E2 — `e487c0d`–`59f2728` (5 commits): `onFireToShowMessages` moved from `finally` to the end of `try`, so a failed request shows only `showError` (`APPLICATION/CRUD.js`, `APPLICATION/Object.controller.js`, `PROMISE/Promise.js`); the error toast after `onCreate` in `APPLICATION/CRUD.js` now calls `showError`; `TOOLS/FLEXIBLECOLUMNLAYOUT/` requires the shared BaseController by its full module path; `CLAUDE.md` example comment
 - Batch E2c, last small items — `2fc562b`–`5c9abc1` (10 commits): the error toast after `onCreate` in `PROMISE/Promise.js` now calls `showError`; the shared BaseController is required by its full module path in `CONTROLLER/Controller.js`, `JSON/JSON.js`, `MANIFEST/Main.controller.js`, `TOOLS/MESSAGEPOPOVER/App.js`, `TOOLS/PLANNINGCALENDAR/PlanningCalendar.js`, `TOOLS/SEMANTICMASTERPAGE/App.controller.js`, `TOOLS/SPLITAPP/SplitApp.js` and `TOOLS/TILECONTAINER/TileContainer.js`, so `./BaseController` remains only in `APPLICATION/`; `CLAUDE.md` note updated
+- Batch E3, OData V4 app in TypeScript — `4555e01`–`4b1d05d` (18 commits): the new folder `TYPESCRIPT/` (tooling, app shell, V4 BaseController, routing, order list and page, edit, create and approve, fe-mockserver scripts, `OrderRules` with unit tests, OPA5 journey, `ui5-test-runner`); no file outside `TYPESCRIPT/` changed
 
 **Added under the current rules, not run against a live system**:
 
 - `UI5/BindingDiagnostics.js` — written to `docs/UI-Development-Rules.md` and read in full, but never executed in a running UI5 application
+- `TYPESCRIPT/` (41 files) — written under these rules in batch E3. What ran: `tsc --noEmit`, ESLint with typescript-eslint and the UI5 linter without findings; `ui5 build`; the QUnit tests (10/10) and OPA5 tests (3/3) headless in Edge through `ui5-test-runner`; scripted headless browser scenarios (edit, save, cancel, add and delete items, create, approve, input rules, backend errors) against the fe-mockserver. Not run against a live system or a real OData service
 
 **Classified/scanned only — not line-by-line reviewed**:
 
