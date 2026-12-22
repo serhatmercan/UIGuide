@@ -11,7 +11,7 @@
 		"paths": {
 			"com/serhatmercan/orders/*": ["./webapp/*"]
 		},
-		"types": ["@openui5/types"]
+		"types": ["@openui5/types", "qunit"]
 	},
 	"include": ["webapp/**/*"],
 	"exclude": ["webapp/localService/**"]

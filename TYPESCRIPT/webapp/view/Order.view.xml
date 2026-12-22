@@ -21,6 +21,7 @@
 				</f:breadcrumbs>
 				<f:heading>
 					<Title
+						id="OrderTitle"
 						text="{OrderID}"
 						level="H1" />
 				</f:heading>

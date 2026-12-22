@@ -15,6 +15,7 @@ builder:
   resources:
     excludes:
       - "localService/**"
+      - "test/**"
   customTasks:
     - name: ui5-tooling-transpile-task
       afterTask: replaceVersion
