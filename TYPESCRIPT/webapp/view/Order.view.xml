@@ -36,6 +36,11 @@
 						visible="{= ${message>/}.length > 0 }"
 						press=".onShowMessages" />
 					<Button
+						id="ApproveButton"
+						text="{i18n>approve}"
+						visible="{= %{Status} === 'N' &amp;&amp; !${view>/IsEditable} }"
+						press=".onApprove" />
+					<Button
 						id="EditButton"
 						text="{i18n>edit}"
 						type="Emphasized"
@@ -48,6 +53,7 @@
 			<f:DynamicPageHeader>
 				<FlexBox wrap="Wrap">
 					<ObjectStatus
+						id="OrderStatus"
 						text="{= ${Status} === 'A' ? ${i18n>statusApproved} : ${i18n>statusNew} }"
 						title="{i18n>status}"
 						state="{= ${Status} === 'A' ? 'Success' : 'None' }"

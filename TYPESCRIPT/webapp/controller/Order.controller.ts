@@ -1,4 +1,5 @@
 import type { Button$PressEvent } from "sap/m/Button";
+import type Dialog from "sap/m/Dialog";
 import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
 import type Table from "sap/m/Table";
@@ -6,6 +7,7 @@ import Messaging from "sap/ui/core/Messaging";
 import type { Route$PatternMatchedEvent } from "sap/ui/core/routing/Route";
 import JSONModel from "sap/ui/model/json/JSONModel";
 import type Context from "sap/ui/model/odata/v4/Context";
+import type ODataContextBinding from "sap/ui/model/odata/v4/ODataContextBinding";
 import type ODataListBinding from "sap/ui/model/odata/v4/ODataListBinding";
 import ODataUtils from "sap/ui/model/odata/v4/ODataUtils";
 import BaseController from "com/serhatmercan/orders/controller/BaseController";
@@ -18,6 +20,9 @@ const DefaultUnit = "PC";
  * @name com.serhatmercan.orders.controller.Order
  */
 export default class Order extends BaseController {
+	private approveDialog?: Promise<Dialog>;
+	private approveOperation?: ODataContextBinding;
+
 	public onInit(): void {
 		this.setModel(new JSONModel({ IsEditable: false }), "view");
 		this.getRouter().getRoute("Order")?.attachPatternMatched((event) => void this.onPatternMatched(event));
@@ -57,6 +62,43 @@ export default class Order extends BaseController {
 				}
 			}
 		});
+	}
+
+	public async onApprove(): Promise<void> {
+		const context = this.getView()?.getBindingContext() as Context;
+
+		this.approveOperation?.destroy();
+		this.approveOperation = this.getModel().bindContext("com.serhatmercan.orders.Approve(...)", context);
+		this.approveDialog ??= this.loadFragment({
+			name: "com.serhatmercan.orders.fragments.dialog.ApproveOrder"
+		}) as Promise<Dialog>;
+
+		const dialog = await this.approveDialog;
+
+		dialog.setBindingContext(this.approveOperation.getParameterContext());
+		dialog.open();
+	}
+
+	public async onConfirmApprove(): Promise<void> {
+		const context = this.getView()?.getBindingContext() as Context;
+
+		if (!this.approveOperation || this.getValidationMessages().length > 0) {
+			return;
+		}
+		(await this.approveDialog)?.close();
+		Messaging.removeAllMessages();
+		try {
+			// VERSION-DEPENDENT: ODataContextBinding#invoke since 1.123; earlier versions call execute.
+			await this.approveOperation.invoke();
+			MessageToast.show(this.getText("orderApproved"));
+		} catch (error) {
+			this.showError(error);
+		}
+		await context.requestRefresh();
+	}
+
+	public async onCancelApprove(): Promise<void> {
+		(await this.approveDialog)?.close();
 	}
 
 	public onAddItem(): void {
