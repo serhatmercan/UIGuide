@@ -1,10 +1,10 @@
-import Controller from "sap/ui/core/mvc/Controller";
+import BaseController from "com/serhatmercan/orders/controller/BaseController";
 import type Component from "com/serhatmercan/orders/Component";
 
 /**
  * @name com.serhatmercan.orders.controller.App
  */
-export default class App extends Controller {
+export default class App extends BaseController {
 	public onInit(): void {
 		const component = this.getOwnerComponent() as Component;
 

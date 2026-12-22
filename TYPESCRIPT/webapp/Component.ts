@@ -1,4 +1,5 @@
 import Device from "sap/ui/Device";
+import Messaging from "sap/ui/core/Messaging";
 import UIComponent from "sap/ui/core/UIComponent";
 
 /**
@@ -11,6 +12,12 @@ export default class Component extends UIComponent {
 	};
 
 	private contentDensityClass?: string;
+
+	public init(): void {
+		super.init();
+		this.setModel(Messaging.getMessageModel(), "message");
+		this.getRouter().initialize();
+	}
 
 	public getContentDensityClass(): string {
 		if (this.contentDensityClass === undefined) {
