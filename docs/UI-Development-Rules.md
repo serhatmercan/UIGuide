@@ -1,12 +1,12 @@
 # UI Development Rules
 
-> 📝 **Status:** Draft complete: sections 0–20 written and verified.
+> 📝 **Status:** Draft complete: sections 0–21 written and verified.
 
 ## 0 Purpose and Status
 
 ### 0.1 Treat this document as the team rule set for UI5 and Fiori code
 
-These rules cover what UIGuide teaches: SAPUI5 controllers, views, fragments and data binding, Fiori elements extensions, and the use of OData services from the UI. They are numbered so that reviews can cite them instead of arguing from taste. The examples are JavaScript; a section on TypeScript will follow.
+These rules cover what UIGuide teaches: SAPUI5 controllers, views, fragments and data binding, Fiori elements extensions, and the use of OData services from the UI. They are numbered so that reviews can cite them instead of arguing from taste. The examples are JavaScript. [Section 21](#21-typescript) covers TypeScript, with the example app in [`TYPESCRIPT/`](../TYPESCRIPT/README.md).
 
 Facts about UI5 come from SAP's documentation and API Reference on [ui5.sap.com](https://ui5.sap.com/). When a rule and the documentation disagree on a fact, the documentation wins and the rule gets fixed. This is the same principle as [ABAPGuide Rule 0.1](https://github.com/serhatmercan/ABAPGuide/blob/master/docs/ABAP-Development-Rules.md#01-treat-this-document-as-the-team-rule-set-for-abap-code). A rule that rests on team practice says so: *This is a team rule.*
 
@@ -711,6 +711,8 @@ async onCreateItem() {
 
 Destroy the dialog in `afterClose`, not right after `close()`. Closing is not finished before that event.
 
+`afterClose` can arrive after the app has navigated on and the next page has added its messages. Remove only the dialog's own messages there: those of its new entry and the validation messages of its fields. `Messaging.removeAllMessages()` in `afterClose` also deletes the next page's messages. `destroyCreateDialog` in [`TYPESCRIPT/webapp/controller/OrderList.controller.ts`](../TYPESCRIPT/webapp/controller/OrderList.controller.ts) shows the narrow removal.
+
 The variants of dialogs are in [`TOOLS/DIALOG/Dialog.js`](../TOOLS/DIALOG/Dialog.js).
 
 This is a team rule.
@@ -781,7 +783,7 @@ SAP recommends [expression binding](https://ui5.sap.com/#/topic/daf6852a04b44d11
 <!-- ✅ -->
 <ObjectStatus
 	text="{i18n>overdue}"
-	visible="{= ${DaysOverdue} > 0 }" />
+	visible="{= %{DaysOverdue} > 0 }" />
 <ObjectStatus
 	state="{ path: 'Status', formatter: '.formatter.getStatusState' }" />
 
@@ -791,6 +793,7 @@ SAP recommends [expression binding](https://ui5.sap.com/#/topic/daf6852a04b44d11
 ```
 
 - One condition is the limit. A nested `? :` goes into a formatter.
+- SAP recommends [`%{Prop}` in expressions by default](https://ui5.sap.com/#/topic/daf6852a04b44d118963968a1239d2c0). `${Prop}` delivers the value formatted for the type of the control property. With OData V4, the model adds the type of the property, so `{= ${Status} === 'N' }` in `visible` converts the string `N` to a Boolean and fails. The `ApproveButton` in [`TYPESCRIPT/webapp/view/Order.view.xml`](../TYPESCRIPT/webapp/view/Order.view.xml) compares `%{Status}`.
 - A formatter depends only on its arguments. It reads no model and no control and changes nothing. UI5 calls it again only when a bound value changes, so a value it fetches by itself goes stale.
 - A formatter makes the binding one-way. For a field the user edits, use a type (6.5).
 
@@ -817,6 +820,7 @@ A [data type](https://ui5.sap.com/#/topic/07e4b920f5734fd78fdaa236f26236d8) work
 - `core:require` loads the type and gives it a short name. A global name such as `sap.ui.model.type.Integer` breaks rule 3.1.
 - To show a failed check at the field, switch on [`"handleValidation": true`](https://ui5.sap.com/#/topic/a90d93df5a024e8bb18826b699c9aaa7) in the `sap.ui5` section of the manifest.
 - For OData properties, use the types under `sap.ui.model.odata.type`. With OData V4, a binding without a type [determines the type and its constraints from the metadata](https://ui5.sap.com/#/topic/53cdd55a77ce4f33a14bd0767a293063).
+- A required String property (`Nullable="false"`) with a `MaxLength` rejects an empty input with UI5's standard text for the length, such as "Enter a text with a maximum of 40 characters", not with a text that says the field is required. A field the user never touched gets no message at all; check required fields before saving (4.3), as [`TYPESCRIPT/webapp/model/OrderRules.ts`](../TYPESCRIPT/webapp/model/OrderRules.ts) does.
 
 Such checks help the user. They do not replace the checks in the backend (section 13).
 
@@ -1036,7 +1040,7 @@ A field bound with the matching type from `sap.ui.model.odata.type` (6.5) alread
 
 ## 8 OData V4
 
-> **Lifecycle:** `ABAP CLOUD / MODERN CONTEXT`. These rules apply to apps on an OData V4 service. UIGuide has no V4 example yet, so the rules link to SAP's documentation instead of a chapter.
+> **Lifecycle:** `ABAP CLOUD / MODERN CONTEXT`. These rules apply to apps on an OData V4 service. The V4 example is the TypeScript app in [`TYPESCRIPT/`](../TYPESCRIPT/README.md) (section 21); each rule links to the code that applies it.
 
 ### 8.1 Work through bindings and contexts; do not rebuild the V2 CRUD helpers
 
@@ -1058,6 +1062,8 @@ this.getModel().read("/Orders", { success: fnResolve });
 
 If you come from V2, read the [changes compared to the V2 model](https://ui5.sap.com/#/topic/abd4d7c7548d4c29ab8364d3904a6d74) first.
 
+`onPatternMatched` in [`TYPESCRIPT/webapp/controller/Order.controller.ts`](../TYPESCRIPT/webapp/controller/Order.controller.ts) binds the page to the order and waits with `requestObject` for the data, or for a 404.
+
 ### 8.2 Let the model derive `$select` and `$expand` from the bindings
 
 With [`autoExpandSelect`](https://ui5.sap.com/#/topic/10ca58b701414f7f93cd97156f898f80), the model reads the binding paths of the controls and requests exactly these properties. A list written by hand soon asks for too much or too little. The setting is off unless you switch it on:
@@ -1073,6 +1079,8 @@ With [`autoExpandSelect`](https://ui5.sap.com/#/topic/10ca58b701414f7f93cd97156f
 	}
 }
 ```
+
+[`TYPESCRIPT/webapp/manifest.json`](../TYPESCRIPT/webapp/manifest.json) switches it on.
 
 Name a property in `$select` only when code needs it and no control shows it. Key properties are requested anyway:
 
@@ -1112,7 +1120,9 @@ async onDeleteItem(oEvent) {
 
 - A failed deletion puts the row back and rejects the promise.
 - A failed creation behaves differently: the entry stays, the error goes to the message model, and the promise of `created()` is not rejected. Do not wait for `created()` to find an error.
-- `created()` is rejected when the new entry is deleted or reset before it was saved.
+- `created()` is rejected when the new entry is deleted or reset before it was saved. Handle that rejection, or the browser reports an uncaught error when the user cancels.
+
+[`TYPESCRIPT/webapp/controller/OrderList.controller.ts`](../TYPESCRIPT/webapp/controller/OrderList.controller.ts) creates an order in `onCreateOrder` and ignores the canceled `created()`; [`TYPESCRIPT/webapp/controller/Order.controller.ts`](../TYPESCRIPT/webapp/controller/Order.controller.ts) creates and deletes items in `onAddItem` and `deleteItem`.
 
 ### 8.4 Call actions and functions through operation bindings
 
@@ -1137,6 +1147,8 @@ async onApprove() {
 The promise of `invoke` does not deliver the result of the operation. Bind controls to the operation binding to show it.
 
 > ⚠️ **VERSION-DEPENDENT: `invoke`.** Available since 1.123. Earlier versions call the same method `execute`, which is [deprecated since 1.123](https://ui5.sap.com/#/api/sap.ui.model.odata.v4.ODataContextBinding).
+
+`onApprove` and `onConfirmApprove` in [`TYPESCRIPT/webapp/controller/Order.controller.ts`](../TYPESCRIPT/webapp/controller/Order.controller.ts) invoke a bound action. The dialog in [`TYPESCRIPT/webapp/fragments/dialog/ApproveOrder.fragment.xml`](../TYPESCRIPT/webapp/fragments/dialog/ApproveOrder.fragment.xml) binds its input to `getParameterContext()`, so the parameter gets its type and length from the metadata.
 
 ### 8.5 Control with update groups when changes are sent
 
@@ -1177,6 +1189,8 @@ onCancel() {
 - `submitBatch` is rejected only when the whole request fails. A single rejected change is still pending afterwards, and its message is in the message model.
 - Changes of different `submitBatch` calls are in different change sets. Send what belongs together with one call.
 - SAP recommends the submit modes `API` and `Auto` for production, not `Direct`.
+
+[`TYPESCRIPT/webapp/view/Order.view.xml`](../TYPESCRIPT/webapp/view/Order.view.xml) binds the page and its items to the group `orderChanges`; `submitChanges` in [`TYPESCRIPT/webapp/controller/BaseController.ts`](../TYPESCRIPT/webapp/controller/BaseController.ts) sends a group and checks for changes still pending.
 
 ---
 
@@ -1851,6 +1865,7 @@ A [Content Security Policy](https://ui5.sap.com/#/topic/fe1a6dba940e479fb7c3bc75
 <script
 	id="sap-ui-bootstrap"
 	src="resources/sap-ui-core.js"
+	data-sap-ui-compat-version="edge"
 	data-sap-ui-async="true"
 	data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
 	data-sap-ui-resource-roots='{ "com.serhatmercan": "./" }'></script>
@@ -1862,6 +1877,7 @@ A [Content Security Policy](https://ui5.sap.com/#/topic/fe1a6dba940e479fb7c3bc75
 ```
 
 - The attribute names with hyphens are [documented since 1.120](https://ui5.sap.com/#/topic/91f2d03b6f4d1014b6dd926db0e91070). Older versions use `data-sap-ui-oninit` and `data-sap-ui-resourceroots`.
+- SAP asks new apps to set [`data-sap-ui-compat-version="edge"`](https://ui5.sap.com/#/topic/9feb96da02c2429bb1afcf6534d77c79); every other value, the default included, is deprecated. The UI5 linter reports a bootstrap without it. [`TYPESCRIPT/webapp/index.html`](../TYPESCRIPT/webapp/index.html) sets it.
 - Write no `<script>` with code in the HTML, no `onclick="…"` and no `javascript:` links.
 - Use no `eval` and no `new Function()`, and pass no text as the first argument of `setTimeout`.
 - Load everything asynchronously (3.2). Synchronous loading needs `unsafe-eval`.
@@ -2503,6 +2519,17 @@ sap.ui.define([
 
 > ⚠️ **VERSION-DEPENDENT: test starter.** Newer versions start QUnit and OPA5 tests through the [test starter](https://ui5.sap.com/#/topic/032be2cb2e1d4115af20862673bedcdb). The documentation of 1.120 does not contain it. Use a plain QUnit page there.
 
+In TypeScript, the test starter needs four files, as in the [walkthrough in TypeScript](https://ui5.sap.com/#/topic/750c8c1e2ec1479ea58a4aaf9ee2ab82):
+
+| File | Content |
+|---|---|
+| `test/testsuite.qunit.html` | Loads `sap/ui/test/starter/createSuite.js`; the page that lists the tests |
+| `test/testsuite.qunit.ts` | The suite configuration (`SuiteConfiguration`): QUnit version, theme, loader paths, tests |
+| `test/Test.qunit.html` | Loads `sap/ui/test/starter/runTest.js`; runs one test of the suite |
+| `test/unit/unitTests.qunit.ts` | Imports the unit tests |
+
+Import the code under test by its full namespace path, never by a relative path. [`TYPESCRIPT/webapp/test/unit/model/OrderRules.qunit.ts`](../TYPESCRIPT/webapp/test/unit/model/OrderRules.qunit.ts) tests [`TYPESCRIPT/webapp/model/OrderRules.ts`](../TYPESCRIPT/webapp/model/OrderRules.ts) with the edge cases above.
+
 This is a team rule.
 
 ### 17.2 Cover the main user journeys with integration tests
@@ -2544,6 +2571,10 @@ Opa5.createPageObjects({
 - Find controls by their stable ID (5.3), never by a CSS class or a generated ID.
 - Run the tests against a mock service (17.3). SAP [advises against OPA5 for end-to-end tests](https://ui5.sap.com/#/topic/2696ab50faad458f9b4027ec2f9b884d) with a real backend.
 
+In TypeScript, a page object is a class that extends `Opa5`, as in the [walkthrough in TypeScript](https://ui5.sap.com/#/topic/412f0b6fa5af4ba191241435b92b3f2d). Its methods run when the journey builds the OPA queue, before any control exists: read runtime state, such as a value an earlier step stored, inside `matchers`, `actions` or `success`, never in the method body. [`TYPESCRIPT/webapp/test/integration/OrderJourney.ts`](../TYPESCRIPT/webapp/test/integration/OrderJourney.ts) and the page objects in [`TYPESCRIPT/webapp/test/integration/pages/OrderListPage.ts`](../TYPESCRIPT/webapp/test/integration/pages/OrderListPage.ts) follow this.
+
+To run the tests without a person at the browser, `ui5-test-runner` starts the server, runs the suite in a headless browser and stops the server again; the `test` script in [`TYPESCRIPT/package.json`](../TYPESCRIPT/package.json) uses it with an installed Edge or Chrome. [`karma-ui5`](https://github.com/SAP/karma-ui5) is deprecated; its README recommends a successor from the UI5 community.
+
 wdi5 is the alternative. It drives a real browser from outside and also suits end-to-end tests. Choose one of the two for integration tests in a project.
 
 OPA5 as the standard and the choice of journeys are team rules.
@@ -2569,6 +2600,7 @@ init() {
 ```
 
 - The [`MockServer`](https://ui5.sap.com/#/topic/69d3cbd4150c4ffb884e788f7f60fd93) of UI5 supports only OData V2. For V4, the same page points to the mock functions of CAP Node.js.
+- For V4 without CAP, the [fe-mockserver](https://github.com/SAP/open-ux-odata) (`@sap-ux/ui5-middleware-fe-mockserver`) serves the metadata and JSON files as UI5 server middleware. A script `<EntitySet>.js` next to the data adds what JSON cannot: generated keys, actions and backend errors. [`TYPESCRIPT/ui5.yaml`](../TYPESCRIPT/ui5.yaml) configures it; [`TYPESCRIPT/webapp/localService/data/Orders.js`](../TYPESCRIPT/webapp/localService/data/Orders.js) is such a script. The data lives in memory and is reset when the server starts.
 - Write the mock data yourself: "Customer 1", "Material A". Never export it from a system, not even from a test system. It can contain real names and prices.
 - Exclude `test/` and `localService/` from the deployment, as in [`DEPLOYMENT/ui5-deploy.yaml`](../DEPLOYMENT/ui5-deploy.yaml).
 
@@ -2786,3 +2818,224 @@ A deviation is allowed when it is written down with its reason:
 | 2.3 | `onRead`, `onCreate`, `onCallFunction` and the other service helpers start with `on` | Existing apps call them by these names (4.7) |
 | 4.6 | `onFireToShowMessages` waits with `setTimeout` | Existing helper; new code opens the popover as in 9.3 |
 | `<number>` | `<what differs>` | `<why>` |
+
+The TypeScript app in [`TYPESCRIPT/`](../TYPESCRIPT/README.md) has a profile of its own:
+
+| Decision | Example: `TYPESCRIPT/` |
+|---|---|
+| Minimum UI5 version (1.1) | 1.148.0, the long-term line of OpenUI5. The app needs at least 1.123 for `ODataContextBinding#invoke` (8.4); the test starter (17.1) also needs a newer version than 1.120. |
+| Theme | `sap_horizon`, in `index.html` |
+| OData version (1.5) | V4, served by the fe-mockserver (17.3) |
+| Namespace (2.5) | `com.serhatmercan.orders` |
+| Path of the BaseController (4.1) | `com/serhatmercan/orders/controller/BaseController`, a V4 BaseController of its own, not a copy of `APPLICATION/BaseController.js` |
+| Fixed files | `App.view.xml`; `App.controller.ts` with the content density; `Component.ts` with message model and router |
+| BaseController helpers | Models and navigation: `getModel`, `setModel`, `getRouter`, `onNavBack`. Texts: `getText`. Messages: `showError`, `onShowMessages`, and the protected `getValidationMessages` and `showMissingFields`. Service calls: `submitChanges` |
+| Languages (10.3) | English |
+| Dialogs (5.7) | `ApproveOrder` is created once and reused with a new operation binding; `CreateOrder` is bound to a new entry and destroyed on close |
+| Busy state (9.6) | None set by the app; the tables show their own busy indicator while they load (`enableBusyIndicator`, on by default) |
+| Tests (17) | QUnit and OPA5 through the test starter, run headless by `ui5-test-runner` (`npm test`) |
+
+| Rule | Deviation | Reason |
+|---|---|---|
+| 2.1 | No type prefixes | TypeScript declares the types; the reason of 2.1 is JavaScript's missing types (section 21) |
+| 6.6 | Group IDs and defaults are constants of the controller module that uses them, and the group IDs appear again in the view bindings | Each constant belongs to one controller and its view; no other module uses them |
+
+---
+
+## 21 TypeScript
+
+These rules apply to apps written in TypeScript. They add to the other sections and replace none of them. The example is [`TYPESCRIPT/`](../TYPESCRIPT/README.md), an OData V4 app on OpenUI5 1.148; each rule links to the file that applies it.
+
+SAP's [TypeScript Support](https://ui5.sap.com/#/topic/a7ee9617bc794b6fad21e4df38e31128) page and the [TypeScript FAQ](https://ui5.sap.com/#/topic/8439949bbdc34141bd2b9194f91d42c2) are the sources. The TypeScript examples in this section use names without type prefixes, because the types are declared (2.1 states its reason for JavaScript).
+
+> ⚠️ **VERSION-DEPENDENT: type definitions.** The FAQ calls the UI5 type definitions ready for productive use since 1.116.
+
+### 21.1 Write UI5 modules as ES modules; let the build create `sap.ui.define`
+
+Write `import` and `export default`, as in the [walkthrough in TypeScript](https://ui5.sap.com/#/topic/e5c58fe81fed4d31988be6899c1188e7). The `ui5-tooling-transpile` extension converts each module into a `sap.ui.define` call: its middleware does it for `ui5 serve`, its task for `ui5 build`. The import list becomes the dependency list of 3.1, so a global name has no place in the code.
+
+```ts
+// ✅ webapp/controller/App.controller.ts
+import BaseController from "com/serhatmercan/orders/controller/BaseController";
+import type Component from "com/serhatmercan/orders/Component";
+
+/**
+ * @name com.serhatmercan.orders.controller.App
+ */
+export default class App extends BaseController {
+	public onInit(): void {
+		const component = this.getOwnerComponent() as Component;
+
+		this.getView()?.addStyleClass(component.getContentDensityClass());
+	}
+}
+```
+
+- Import UI5 modules by their module path (`sap/m/MessageToast`) and your own by the full namespace path, never by a relative path.
+- Use `import type` for a module that only gives a type. The import then disappears from the build, and no module is loaded for it.
+- The type definitions come in two flavours. The FAQ recommends `types`, which expects ES module imports; the legacy `ts-types` allow global names such as `sap.m.Button` and are not recommended.
+
+[`TYPESCRIPT/ui5.yaml`](../TYPESCRIPT/ui5.yaml) registers the middleware and the task; [`TYPESCRIPT/webapp/controller/App.controller.ts`](../TYPESCRIPT/webapp/controller/App.controller.ts) is the example above.
+
+### 21.2 Use the type definitions of your runtime line, and pin them
+
+The UI5 team publishes `@openui5/types` and `@sapui5/types`; `@types/openui5` is maintained in DefinitelyTyped. [UI5 and TypeScript](https://ui5.github.io/typescript/) collects the documentation of the types. SAP's support page explains why the types are a separate package: an app can keep older types while it upgrades the runtime. Incompatible changes of the types break the compilation, not the running app, and SAP lists them in the [release notes](https://ui5.github.io/typescript/releasenotes.html).
+
+```json
+"devDependencies": {
+	"@openui5/types": "1.148.11",
+	"typescript": "~6.0.3"
+}
+```
+
+- Pin the exact version of the line that `minUI5Version` names (1.1). A types version newer than the runtime offers APIs the runtime does not have.
+- Update the types on purpose, in a change of its own, and read the release notes.
+- `@openui5/types` depends on a fixed `@types/qunit` version. Pin the same version for the tests (17.1), so that only one QUnit typing is installed.
+- Choose the TypeScript version that typescript-eslint accepts; its peer dependency names the range.
+
+[`TYPESCRIPT/package.json`](../TYPESCRIPT/package.json) pins `@openui5/types` 1.148.11 and `@types/qunit` 2.5.4.
+
+This is a team rule.
+
+### 21.3 Switch on `strict`, and resolve the namespace with `moduleResolution: "bundler"` and `paths`
+
+The [walkthrough in TypeScript](https://ui5.sap.com/#/topic/32b14d88bd484cd7b941aae37180f732) switches on `strict` and maps the app namespace to `webapp/` with `baseUrl` and `paths`, under `moduleResolution: "node"`. With TypeScript 6.0.3, that configuration stops `tsc`:
+
+```
+error TS5107: Option 'moduleResolution=node10' is deprecated and will stop functioning in TypeScript 7.0.
+error TS5101: Option 'baseUrl' is deprecated and will stop functioning in TypeScript 7.0.
+```
+
+`moduleResolution: "bundler"` with `paths` relative to the `tsconfig.json` needs neither option:
+
+```json
+{
+	"compilerOptions": {
+		"target": "es2023",
+		"module": "es2022",
+		"moduleResolution": "bundler",
+		"skipLibCheck": true,
+		"allowJs": true,
+		"strict": true,
+		"strictPropertyInitialization": false,
+		"rootDir": "webapp",
+		"paths": {
+			"com/serhatmercan/orders/*": ["./webapp/*"]
+		},
+		"types": ["@openui5/types", "qunit"]
+	},
+	"include": ["webapp/**/*"],
+	"exclude": ["webapp/localService/**"]
+}
+```
+
+- Use no `any`. A caught error is `unknown`; narrow it before you read it.
+- `strictPropertyInitialization: false` follows the walkthrough: fields such as a dialog promise are set later than the constructor.
+
+```ts
+// ✅ Narrow the error before reading it
+} catch (error) {
+	if ((error as { status?: number }).status === 404) {
+		this.showNotFound();
+	} else {
+		this.showError(error);
+	}
+}
+```
+
+> ⚠️ **VERSION-DEPENDENT: TypeScript 6.0.** The two errors above appeared with TypeScript 6.0.3 in December 2026. Check the walkthrough's configuration against the TypeScript version you install.
+
+[`TYPESCRIPT/tsconfig.json`](../TYPESCRIPT/tsconfig.json) is the configuration above; [`TYPESCRIPT/webapp/controller/Order.controller.ts`](../TYPESCRIPT/webapp/controller/Order.controller.ts) narrows the error in `onPatternMatched`.
+
+### 21.4 Give models, controls and the component their type where you fetch them
+
+UI5 returns general types: `byId` returns an `Element`, `getModel` a `Model`. A cast with `as` tells the compiler the real type. The compiler cannot check it, so cast once, at the place where the ID or the model name is known, and pass the typed value on.
+
+```ts
+// ✅ BaseController: the default model is the V4 model
+public getModel<T extends Model = ODataModel>(name?: string): T {
+	return this.getView()?.getModel(name) as T;
+}
+
+// ✅ Controller: the view defines the ID Items as a Table
+const binding = (this.byId("Items") as Table).getBinding("items") as ODataListBinding;
+
+// ❌ Cast to any: the compiler checks nothing after it
+(this.byId("Items") as any).getBinding("items").create({});
+```
+
+- A generic method in the BaseController types the model once for all controllers (4.1).
+- Import the class of a cast with `import type`; the cast does not load the module.
+
+[`TYPESCRIPT/webapp/controller/BaseController.ts`](../TYPESCRIPT/webapp/controller/BaseController.ts) types `getModel`; [`TYPESCRIPT/webapp/controller/Order.controller.ts`](../TYPESCRIPT/webapp/controller/Order.controller.ts) casts in `onAddItem`.
+
+This is a team rule.
+
+### 21.5 Type event handlers with the generated event types
+
+The type definitions contain one type per event, named `<Class>$<Event>Event`, for example `Button$PressEvent` in `sap/m/Button`. With it, `getSource()` and `getParameter()` return the right types.
+
+```ts
+// ✅
+public onPressOrder(event: ListItemBase$PressEvent): void {
+	const context = event.getSource().getBindingContext() as Context;
+	const orderId = context.getProperty("OrderID") as string;
+
+	this.getRouter().navTo("Order", { orderId: encodeURIComponent(orderId) });
+}
+
+// ✅ An async handler for an event: the arrow function shows that its promise is not awaited
+this.getRouter().getRoute("Order")?.attachPatternMatched((event) => void this.onPatternMatched(event));
+```
+
+- Import the event types with `import type { ListItemBase$PressEvent } from "sap/m/ListItemBase"`.
+- Passing an `async` method as an event handler is flagged by typescript-eslint (`no-misused-promises`), because the event source ignores the promise. Wrap it in an arrow function with `void`, and handle errors inside the method (9.1).
+
+[`TYPESCRIPT/webapp/controller/OrderList.controller.ts`](../TYPESCRIPT/webapp/controller/OrderList.controller.ts) types `onPressOrder` and `onUpdateFinishedOrders`; [`TYPESCRIPT/webapp/controller/Order.controller.ts`](../TYPESCRIPT/webapp/controller/Order.controller.ts) attaches `onPatternMatched`.
+
+### 21.6 Name each class with `@name` for the transformer
+
+The walkthrough writes the full class name in a JSDoc `@name` tag above each controller. The build uses it as the class name: the class above becomes `BaseController.extend("com.serhatmercan.orders.controller.App", …)`.
+
+```ts
+// ✅ The name equals controllerName in App.view.xml
+/**
+ * @name com.serhatmercan.orders.controller.App
+ */
+export default class App extends BaseController {
+```
+
+- The name is the namespace of the app, the folder and the file name without `.controller.ts`. It must match `controllerName` in the view.
+- Write the tag for the component and for every other class, too.
+
+Every class in [`TYPESCRIPT/webapp/`](../TYPESCRIPT/webapp/) carries the tag, for example [`TYPESCRIPT/webapp/Component.ts`](../TYPESCRIPT/webapp/Component.ts).
+
+### 21.7 Check types and lint as steps of their own; the build only removes the types
+
+`ui5-tooling-transpile` transpiles with Babel, which removes the types without checking them. A type error therefore does not stop `ui5 build`. The checks of 19.1 run as scripts of their own:
+
+```json
+"scripts": {
+	"build": "ui5 build --clean-dest",
+	"typecheck": "tsc --noEmit",
+	"lint": "eslint .",
+	"ui5lint": "ui5lint",
+	"test": "ui5-test-runner --url http://localhost:8081/test/testsuite.qunit.html --start \"node node_modules/@ui5/cli/bin/ui5.cjs serve --port 8081\" --start-timeout 60000 --ci --no-npm-install"
+}
+```
+
+- `tsc --noEmit` checks the types, including those of the tests.
+- typescript-eslint with its type-checked configuration finds what the compiler allows, such as unhandled promises and unsafe `any`.
+- The [UI5 linter](https://github.com/SAP/ui5-linter) finds deprecated APIs and global names in JavaScript, TypeScript, XML and JSON files (1.2).
+- Keep the mock service and the tests out of the build with `builder.resources.excludes` (17.3).
+
+[`TYPESCRIPT/package.json`](../TYPESCRIPT/package.json) holds the scripts; [`TYPESCRIPT/eslint.config.mjs`](../TYPESCRIPT/eslint.config.mjs) the lint configuration; [`TYPESCRIPT/ui5.yaml`](../TYPESCRIPT/ui5.yaml) the excludes.
+
+This is a team rule.
+
+### 21.8 Generate the interfaces of custom controls in TypeScript
+
+A control declares its properties, aggregations and events in its metadata, and UI5 generates the accessors at runtime. TypeScript does not see these methods. SAP's [TypeScript Guidelines](https://ui5.sap.com/#/topic/192397d3cb954d4e986bcdc525c5205c) point to the interface generator `@ui5/ts-interface-generator` and to the [custom-controls branch of the Hello World sample](https://github.com/SAP-samples/ui5-typescript-helloworld/tree/custom-controls), which writes the declarations for the accessors.
+
+- Follow section 18 first: a custom control is the last choice.
+- [`TYPESCRIPT/`](../TYPESCRIPT/README.md) has no custom control, so this rule has no example in the repository.
