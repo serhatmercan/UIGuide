@@ -11,6 +11,7 @@ import type ODataContextBinding from "sap/ui/model/odata/v4/ODataContextBinding"
 import type ODataListBinding from "sap/ui/model/odata/v4/ODataListBinding";
 import ODataUtils from "sap/ui/model/odata/v4/ODataUtils";
 import BaseController from "com/serhatmercan/orders/controller/BaseController";
+import OrderRules, { type OrderData } from "com/serhatmercan/orders/model/OrderRules";
 import type Component from "com/serhatmercan/orders/Component";
 
 const UpdateGroup = "orderChanges";
@@ -33,6 +34,13 @@ export default class Order extends BaseController {
 	}
 
 	public async onSave(): Promise<void> {
+		const context = this.getView()?.getBindingContext() as Context;
+		const missingFields = OrderRules.getMissingFields(context.getObject() as OrderData);
+
+		if (missingFields.length) {
+			this.showMissingFields(context, missingFields);
+			return;
+		}
 		if (await this.submitChanges(UpdateGroup)) {
 			this.setEditable(false);
 			MessageToast.show(this.getText("orderSaved"));
