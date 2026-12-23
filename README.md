@@ -4,6 +4,27 @@
 > examples and reusable formatter/binding patterns, collected across several years of enterprise
 > SAP project work — written to be copied from, not read through.
 
+**At a glance**
+
+- **116 numbered rules** in
+  [`docs/UI-Development-Rules.md`](docs/UI-Development-Rules.md), sections 0–21; section 20
+  holds the example project profiles. Each rule stands as one line in
+  [`ai/AGENTS.md`](ai/AGENTS.md) (16.8 KB) for AI assistants;
+  `python scripts/build_compact_rules.py --check` keeps the file current
+  ([For AI Assistants](#for-ai-assistants)).
+- **123 control folders** in [`TOOLS/`](TOOLS/README.md), with an index by control, library and
+  cookbook or app.
+- **380 files in 22 content folders:** `TOOLS` 253, `TYPESCRIPT` 41, `APPLICATION` 23, `PAGE` 9,
+  `DOCUMENT` 7, `EXTENSION` 6, `LISTREPORT` 6, `CSS` 5, `UI5` 5, `DEPLOYMENT` 4,
+  `ANALYTICALLISTPAGE` 3, `CUSTOMCONTROL` 3, `BIND` 2, `FORMAT` 2, `MANIFEST` 2, `OVERVIEWPAGE` 2,
+  `TEMPLATE` 2, `ANNOTATION` 1, `CONTROLLER` 1, `docs` 1, `JSON` 1, `PROMISE` 1.
+- **Lifecycle:** several UI5 generations side by side; legacy APIs are kept on purpose and
+  labelled ([Legacy vs. modern patterns](#legacy-vs-modern-patterns)).
+- **What ran:** only [`TYPESCRIPT/`](TYPESCRIPT/README.md): type check, linters, build, unit and
+  integration tests headless against a local OData V4 mock. The other examples are reviewed or
+  scanned, not run ([Review status](#review-status)).
+- **Latest release:** none yet.
+
 **Start here → [`TOOLS/` control index (123 controls)](TOOLS/README.md)**
 
 ## Highlights
@@ -15,6 +36,44 @@
 - **Legacy *and* modern UI5 side by side** — deliberately preserved rather than modernized away (see [Legacy vs. modern patterns](#legacy-vs-modern-patterns)).
 - **[`docs/UI-Development-Rules.md`](docs/UI-Development-Rules.md)** — the coding standard this repository applies to new and modified code.
 - **[`TYPESCRIPT/`](TYPESCRIPT/README.md)** — a runnable OData V4 app in TypeScript (OpenUI5 1.148) with a local mock service, unit and integration tests; the worked example of UI Rules sections 8 and 21.
+
+## Find It Fast
+
+Topic → files and the sections of the UI rules that govern them. The full per-control list is the
+[`TOOLS/` index](TOOLS/README.md).
+
+| Topic | Files | Rules |
+|---|---|---|
+| The rule set: versions, lifecycle labels, naming, citing rules, sibling guides | [`docs/UI-Development-Rules.md`](docs/UI-Development-Rules.md) | [§0](docs/UI-Development-Rules.md#0-purpose-and-status), [§1](docs/UI-Development-Rules.md#1-versions-lifecycle-and-technology-choice), [§2](docs/UI-Development-Rules.md#2-naming-and-language) |
+| Project profiles: decisions each app writes down, with `APPLICATION/` and `TYPESCRIPT/` as examples | [`docs/UI-Development-Rules.md`](docs/UI-Development-Rules.md) | [§20](docs/UI-Development-Rules.md#20-example-project-profile) |
+| Controls, one folder each: index by control, library, cookbook or app | [`TOOLS/README.md`](TOOLS/README.md) | [§5](docs/UI-Development-Rules.md#5-views-fragments-and-dialogs), [§11](docs/UI-Development-Rules.md#11-layout-and-theming), [§12](docs/UI-Development-Rules.md#12-accessibility) |
+| Shared app shell (OData V2): component, manifest, BaseController and its helpers | [`APPLICATION/Component.js`](APPLICATION/Component.js), [`APPLICATION/manifest.json`](APPLICATION/manifest.json), [`APPLICATION/BaseController.js`](APPLICATION/BaseController.js) | [§3](docs/UI-Development-Rules.md#3-modules-and-manifest), [§4](docs/UI-Development-Rules.md#4-controllers) |
+| List and object page with routing, fragments by area, dialogs and messages | [`APPLICATION/Main.controller.js`](APPLICATION/Main.controller.js), [`APPLICATION/Object.controller.js`](APPLICATION/Object.controller.js), [`APPLICATION/Object.view.xml`](APPLICATION/Object.view.xml), [`APPLICATION/NotFound.controller.js`](APPLICATION/NotFound.controller.js) | [§5](docs/UI-Development-Rules.md#5-views-fragments-and-dialogs), [§9](docs/UI-Development-Rules.md#9-messages-errors-and-confirmation), [§14](docs/UI-Development-Rules.md#14-routing-and-launchpad) |
+| OData V2 create, read, update, delete and function calls through promises | [`APPLICATION/CRUD.js`](APPLICATION/CRUD.js), [`PROMISE/Promise.js`](PROMISE/Promise.js) | [§7](docs/UI-Development-Rules.md#7-odata-v2), [§9](docs/UI-Development-Rules.md#9-messages-errors-and-confirmation) |
+| Texts and formatters of the app | [`APPLICATION/i18n.properties`](APPLICATION/i18n.properties), [`APPLICATION/model/formatter.js`](APPLICATION/model/formatter.js) | [§10](docs/UI-Development-Rules.md#10-texts-and-formatting) |
+| Formatter library, bound in views | [`FORMAT/Formatter.js`](FORMAT/Formatter.js), [`FORMAT/Formatter.xml`](FORMAT/Formatter.xml) | [§6](docs/UI-Development-Rules.md#6-data-binding-and-json-models), [§10](docs/UI-Development-Rules.md#10-texts-and-formatting) |
+| Data binding: element binding, binding a dialog to a context | [`BIND/Bind.js`](BIND/Bind.js), [`BIND/Dialog.xml`](BIND/Dialog.xml) | [§6](docs/UI-Development-Rules.md#6-data-binding-and-json-models) |
+| JSON models for UI state | [`JSON/JSON.js`](JSON/JSON.js), [`APPLICATION/JSON.js`](APPLICATION/JSON.js) | [§6](docs/UI-Development-Rules.md#6-data-binding-and-json-models) |
+| Expression binding, binding paths, OData messages, language and logout in the launchpad | [`UI5/ExpressionBinding.xml`](UI5/ExpressionBinding.xml), [`UI5/Path.js`](UI5/Path.js), [`UI5/Message.js`](UI5/Message.js), [`UI5/Shell.js`](UI5/Shell.js) | [§6](docs/UI-Development-Rules.md#6-data-binding-and-json-models), [§9](docs/UI-Development-Rules.md#9-messages-errors-and-confirmation), [§13](docs/UI-Development-Rules.md#13-security) |
+| Console snippet that lists the OData list bindings of a running app | [`UI5/BindingDiagnostics.js`](UI5/BindingDiagnostics.js) | [§16](docs/UI-Development-Rules.md#16-performance) |
+| Controller lifecycle and a scaffold for new examples | [`CONTROLLER/Controller.js`](CONTROLLER/Controller.js), [`TEMPLATE/Controller.js`](TEMPLATE/Controller.js), [`TEMPLATE/View.xml`](TEMPLATE/View.xml) | [§4](docs/UI-Development-Rules.md#4-controllers), [§5](docs/UI-Development-Rules.md#5-views-fragments-and-dialogs) |
+| `manifest.json`: models, routing, libraries | [`MANIFEST/Manifest.json`](MANIFEST/Manifest.json), [`MANIFEST/Main.controller.js`](MANIFEST/Main.controller.js) | [§3](docs/UI-Development-Rules.md#3-modules-and-manifest) |
+| Navigation with parameters, and pages over an OData association | [`PAGE/NAVIGATION/Navigation.js`](PAGE/NAVIGATION/Navigation.js), [`PAGE/NAVIGATION/Manifest.json`](PAGE/NAVIGATION/Manifest.json), [`PAGE/ASSOCIATION/Main.js`](PAGE/ASSOCIATION/Main.js), [`PAGE/ASSOCIATION/Object.js`](PAGE/ASSOCIATION/Object.js) | [§14](docs/UI-Development-Rules.md#14-routing-and-launchpad) |
+| Own CSS classes and theme | [`CSS/Style.css`](CSS/Style.css), [`CSS/View.xml`](CSS/View.xml), [`CSS/Manifest.json`](CSS/Manifest.json) | [§11](docs/UI-Development-Rules.md#11-layout-and-theming) |
+| Custom control that extends a standard table | [`CUSTOMCONTROL/Table.js`](CUSTOMCONTROL/Table.js), [`CUSTOMCONTROL/Main.js`](CUSTOMCONTROL/Main.js) | [§18](docs/UI-Development-Rules.md#18-custom-controls) |
+| Tables: `sap.m.Table` and `sap.ui.table` | [`TOOLS/RESPONSIVETABLE - M/Responsive.js`](TOOLS/RESPONSIVETABLE%20-%20M/Responsive.js), [`TOOLS/GRIDTABLE - UI/Grid.js`](TOOLS/GRIDTABLE%20-%20UI/Grid.js) | [§11](docs/UI-Development-Rules.md#11-layout-and-theming), [§16](docs/UI-Development-Rules.md#16-performance) |
+| Dialogs, confirmation and the message popover | [`TOOLS/DIALOG/Dialog.js`](TOOLS/DIALOG/Dialog.js), [`TOOLS/DIALOG/ConfirmDialog.xml`](TOOLS/DIALOG/ConfirmDialog.xml), [`TOOLS/MESSAGEPOPOVER/Controller.js`](TOOLS/MESSAGEPOPOVER/Controller.js) | [§5](docs/UI-Development-Rules.md#5-views-fragments-and-dialogs), [§9](docs/UI-Development-Rules.md#9-messages-errors-and-confirmation) |
+| HTML, rich text, links and uploads: escaping, URL checks, CSRF token | [`TOOLS/HTML/Html.js`](TOOLS/HTML/Html.js), [`TOOLS/RICHTEXTEDITOR/RichTextEditor.xml`](TOOLS/RICHTEXTEDITOR/RichTextEditor.xml), [`TOOLS/LINK/Link.js`](TOOLS/LINK/Link.js), [`TOOLS/FILEUPLOADER/FileUploader.js`](TOOLS/FILEUPLOADER/FileUploader.js) | [§13](docs/UI-Development-Rules.md#13-security) |
+| File upload with `UploadSet` and the older `UploadCollection` | [`DOCUMENT/UPLOADSET/Document.js`](DOCUMENT/UPLOADSET/Document.js), [`DOCUMENT/UPLOADCOLLECTION/Document.js`](DOCUMENT/UPLOADCOLLECTION/Document.js) | [§9](docs/UI-Development-Rules.md#9-messages-errors-and-confirmation), [§13](docs/UI-Development-Rules.md#13-security) |
+| Smart controls in OData V2 apps | [`TOOLS/SMARTTABLE/SmartTable.js`](TOOLS/SMARTTABLE/SmartTable.js), [`TOOLS/SMARTFILTERBAR/SmartFilterBar.js`](TOOLS/SMARTFILTERBAR/SmartFilterBar.js) | [§15](docs/UI-Development-Rules.md#15-fiori-elements-annotations-and-smart-controls) |
+| Fiori elements List Report and Object Page: annotations, custom filter, controller extensions | [`LISTREPORT/manifest.json`](LISTREPORT/manifest.json), [`LISTREPORT/annotation.xml`](LISTREPORT/annotation.xml), [`LISTREPORT/ListReportExt.controller.js`](LISTREPORT/ListReportExt.controller.js) | [§15](docs/UI-Development-Rules.md#15-fiori-elements-annotations-and-smart-controls) |
+| Fiori elements Analytical List Page, Overview Page and a local annotation file | [`ANALYTICALLISTPAGE/annotation.xml`](ANALYTICALLISTPAGE/annotation.xml), [`OVERVIEWPAGE/annotation.xml`](OVERVIEWPAGE/annotation.xml), [`ANNOTATION/Annotation.xml`](ANNOTATION/Annotation.xml) | [§15](docs/UI-Development-Rules.md#15-fiori-elements-annotations-and-smart-controls) |
+| Controller extension of a Fiori elements app | [`EXTENSION/CV_ATTACHMENT_SRV/Controller.js`](EXTENSION/CV_ATTACHMENT_SRV/Controller.js), [`EXTENSION/CV_ATTACHMENT_SRV/manifest.json`](EXTENSION/CV_ATTACHMENT_SRV/manifest.json) | [§15](docs/UI-Development-Rules.md#15-fiori-elements-annotations-and-smart-controls) |
+| Build and deployment configuration | [`DEPLOYMENT/ui5.yaml`](DEPLOYMENT/ui5.yaml), [`DEPLOYMENT/ui5-deploy.yaml`](DEPLOYMENT/ui5-deploy.yaml), [`DEPLOYMENT/webapp/index.html`](DEPLOYMENT/webapp/index.html) | [§13](docs/UI-Development-Rules.md#13-security), [§19](docs/UI-Development-Rules.md#19-quality-gates-deployment-and-ai-assistance) |
+| OData V4 app in TypeScript: run, checks, tests | [`TYPESCRIPT/README.md`](TYPESCRIPT/README.md), [`TYPESCRIPT/package.json`](TYPESCRIPT/package.json) | [§19](docs/UI-Development-Rules.md#19-quality-gates-deployment-and-ai-assistance), [§21](docs/UI-Development-Rules.md#21-typescript) |
+| OData V4: bindings and contexts, create, edit, actions, update groups, messages | [`TYPESCRIPT/webapp/controller/BaseController.ts`](TYPESCRIPT/webapp/controller/BaseController.ts), [`TYPESCRIPT/webapp/controller/OrderList.controller.ts`](TYPESCRIPT/webapp/controller/OrderList.controller.ts), [`TYPESCRIPT/webapp/controller/Order.controller.ts`](TYPESCRIPT/webapp/controller/Order.controller.ts), [`TYPESCRIPT/webapp/view/Order.view.xml`](TYPESCRIPT/webapp/view/Order.view.xml) | [§8](docs/UI-Development-Rules.md#8-odata-v4), [§9](docs/UI-Development-Rules.md#9-messages-errors-and-confirmation) |
+| TypeScript setup: `tsconfig.json`, linting, build | [`TYPESCRIPT/tsconfig.json`](TYPESCRIPT/tsconfig.json), [`TYPESCRIPT/eslint.config.mjs`](TYPESCRIPT/eslint.config.mjs), [`TYPESCRIPT/ui5.yaml`](TYPESCRIPT/ui5.yaml) | [§21](docs/UI-Development-Rules.md#21-typescript) |
+| Unit and integration tests against a mock OData V4 service | [`TYPESCRIPT/webapp/test/unit/model/OrderRules.qunit.ts`](TYPESCRIPT/webapp/test/unit/model/OrderRules.qunit.ts), [`TYPESCRIPT/webapp/test/integration/OrderJourney.ts`](TYPESCRIPT/webapp/test/integration/OrderJourney.ts), [`TYPESCRIPT/webapp/localService/data/Orders.js`](TYPESCRIPT/webapp/localService/data/Orders.js) | [§17](docs/UI-Development-Rules.md#17-testing) |
 
 ## How to use this repository
 
@@ -42,6 +101,31 @@ Two things to know before copying:
 - **Namespaces vary on purpose.** Examples were written across several years and carry different
   namespace conventions (`com.serhatmercan.*`, `com.sm.*`, and the placeholder `xxx.*`). They are
   left as-is rather than mass-renamed; substitute your own namespace when copying.
+
+## For AI Assistants
+
+1. **Copy the rules into your project.** Put [`ai/AGENTS.md`](ai/AGENTS.md), one line per UI rule,
+   at the root of your UI5 project. Several AI coding tools read a file of that name; whether
+   yours does, and how it combines AGENTS.md with its own instruction file, is described in your
+   tool's documentation. If it does not read AGENTS.md, import or reference the file from the
+   instruction file it does read.
+2. **Add the backend rules when you also build the service.** The OData service follows
+   GWGuide's rules and CDS annotations follow CDSGuide's (UI Rule 0.3). Their compact files:
+   [GWGuide `ai/AGENTS.md`](https://github.com/serhatmercan/GWGuide/blob/master/ai/AGENTS.md) and
+   [CDSGuide `ai/AGENTS.md`](https://github.com/serhatmercan/CDSGuide/blob/master/ai/AGENTS.md).
+3. **Point the assistant to a file for details.** Clone this repository next to your project and
+   name files and rules in your prompts ("follow TYPESCRIPT/webapp/controller/Order.controller.ts
+   and UI Rules 8.3 and 8.5"). The section "Where to look" at the end of `ai/AGENTS.md` maps
+   topics to files and rule sections, as the table [Find It Fast](#find-it-fast) does here.
+4. **Give it the full rule set** when detail matters more than size:
+   [`docs/UI-Development-Rules.md`](docs/UI-Development-Rules.md).
+5. **Working on this repository itself:** [`CLAUDE.md`](CLAUDE.md) holds its conventions, and
+   [`context7.json`](context7.json) configures how Context7 indexes it.
+
+`ai/AGENTS.md` is generated by `scripts/build_compact_rules.py` from the rules and the table
+[Find It Fast](#find-it-fast). After a change to either, regenerate it;
+`python scripts/build_compact_rules.py --check` must pass. `scripts/release_notes.py` writes release
+notes grouped by folder.
 
 ## What this is
 
@@ -75,6 +159,8 @@ This repo spans multiple SAPUI5 generations on purpose. Legacy APIs (`sap.ui.get
 | [`TYPESCRIPT/`](TYPESCRIPT/README.md) | Runnable OData V4 app in TypeScript: order list, order page with edit, create and approve, a V4 `BaseController` of its own, the fe-mockserver as local service, QUnit and OPA5 tests. Its own `package.json`, `tsconfig.json` and build; the only folder with them. |
 | `UI5/` | Misc. core UI5 references: expression binding, `sap.m.MessageBox`-adjacent `Message.js`, `Path.js`, `Shell.js`, plus `BindingDiagnostics.js`, a DevTools console snippet that inventories OData list bindings. |
 | `docs/` | [`UI-Development-Rules.md`](docs/UI-Development-Rules.md) — the coding-standard rules this repo's *new* code follows (not retroactive — see below). |
+| `ai/` | [`AGENTS.md`](ai/AGENTS.md) — the compact rule file for AI assistants, one line per rule plus the topic map; generated, not edited by hand ([For AI Assistants](#for-ai-assistants)). |
+| `scripts/` | `build_compact_rules.py` writes and checks `ai/AGENTS.md`; `release_notes.py` writes release notes grouped by folder. Python 3.10 or later, standard library only. |
 
 ### TOOLS folder-naming suffixes
 
@@ -162,6 +248,7 @@ The last two were inspected for those specific findings, not read line by line. 
 
 - `UI5/BindingDiagnostics.js` — written to `docs/UI-Development-Rules.md` and read in full, but never executed in a running UI5 application
 - `TYPESCRIPT/` (41 files) — written under these rules in batch E3. What ran: `tsc --noEmit`, ESLint with typescript-eslint and the UI5 linter without findings; `ui5 build`; the QUnit tests (10/10) and OPA5 tests (3/3) headless in Edge through `ui5-test-runner`; scripted headless browser scenarios (edit, save, cancel, add and delete items, create, approve, input rules, backend errors) against the fe-mockserver. Not run against a live system or a real OData service
+- `ai/AGENTS.md`, `context7.json`, `scripts/` — the entry layer for AI assistants, added in the final phase. Both scripts ran on this repository: `build_compact_rules.py` generated `ai/AGENTS.md` and its `--check` passes; `release_notes.py` wrote the draft notes of the first release
 
 **Classified/scanned only — not line-by-line reviewed**:
 
