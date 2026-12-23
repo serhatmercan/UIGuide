@@ -1,0 +1,58 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "UIGuide",
+  "description": "A code-first SAPUI5 and Fiori cookbook: 123 control folders, Fiori elements pages, OData V2 patterns with legacy APIs kept on purpose, an OData V4 app in TypeScript, and a numbered rule set with a compact rule file for AI assistants.",
+  "folders": [
+    "ANALYTICALLISTPAGE",
+    "ANNOTATION",
+    "APPLICATION",
+    "BIND",
+    "CONTROLLER",
+    "CSS",
+    "CUSTOMCONTROL",
+    "DEPLOYMENT",
+    "docs",
+    "DOCUMENT",
+    "EXTENSION",
+    "FORMAT",
+    "JSON",
+    "LISTREPORT",
+    "MANIFEST",
+    "OVERVIEWPAGE",
+    "PAGE",
+    "PROMISE",
+    "TEMPLATE",
+    "TOOLS",
+    "TYPESCRIPT",
+    "UI5"
+  ],
+  "excludeFolders": [
+    ".claude",
+    ".ai-log",
+    "TYPESCRIPT/node_modules",
+    "TYPESCRIPT/dist",
+    "TYPESCRIPT/report"
+  ],
+  "excludeFiles": [
+    "CLAUDE.md",
+    "package-lock.json",
+    ".env.example"
+  ],
+  "rules": [
+    "Apply the rules to new and modified code; an old example in this guide stays as written and carries a comment that points to the modern equivalent, and new code uses no API that the SAPUI5 API Reference marks deprecated. (UI Rules 0.2, 1.2)",
+    "Enter the lowest UI5 version the app must run on as minUI5Version, compare it with the \"since\" version in the API Reference before you use an API, and label a statement that depends on the version VERSION-DEPENDENT. (UI Rules 1.1, 1.3)",
+    "Call only public APIs: no `_` members, no members that the API Reference does not list, and no HTML or CSS classes that a control renders. (UI Rule 1.4)",
+    "Declare every dependency in sap.ui.define instead of using global sap.* names, and load views, fragments, components and libraries asynchronously. (UI Rules 3.1, 3.2)",
+    "Extend one shared BaseController through its full module path; do not rename its public methods, and do not remove or reorder their parameters. (UI Rules 4.1, 4.7)",
+    "Bind properties instead of reading or setting control values in code, and change model data through the model API with a new array or object, never in place. (UI Rules 6.1, 6.3)",
+    "Use %{Prop} in expression bindings by default; ${Prop} delivers the value formatted for the type of the control property, which can make a comparison fail with OData V4. (UI Rule 6.4)",
+    "In OData V2, build entity paths with createKey, never by joining strings, and decide on submit or reset for every pending change, including entries from createEntry. (UI Rules 7.2, 7.5)",
+    "In OData V4, work through bindings and contexts instead of rebuilding the V2 CRUD helpers, let autoExpandSelect derive $select and $expand, and create, change and delete through the list binding and the context. (UI Rules 8.1, 8.2, 8.3)",
+    "Never leave a catch empty, and show the message of the backend first, with an i18n text only when the response has none. (UI Rules 9.1, 9.2)",
+    "Take every visible text from i18n, and write whole sentences with placeholders instead of joining text fragments. (UI Rules 10.1, 10.4)",
+    "Show untrusted text only through controls that escape it, never build HTML from strings, sanitize HTML before it reaches FormattedText, core:HTML or a rich text editor, and use no inline script and no eval. (UI Rules 13.2, 13.3, 13.4)",
+    "Put the object key into the route, and show a not-found page for an unknown route and for a missing object. (UI Rules 14.2, 14.3)",
+    "Use Fiori elements for OData V4 in new apps, and extend in the order annotation, manifest setting, extension point, controller extension. (UI Rules 15.1, 15.3)",
+    "In TypeScript, write ES modules and let the build create sap.ui.define, pin the type definitions of the runtime line, and switch on strict with moduleResolution bundler and paths. (UI Rules 21.1, 21.2, 21.3)"
+  ]
+}
