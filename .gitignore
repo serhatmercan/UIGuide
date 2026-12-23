@@ -7,6 +7,9 @@
 node_modules/
 dist/
 
+# Python caches of the scripts
+__pycache__/
+
 # Logs
 *.log
 
