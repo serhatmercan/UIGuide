@@ -23,7 +23,7 @@
 - **What ran:** only [`TYPESCRIPT/`](TYPESCRIPT/README.md): type check, linters, build, unit and
   integration tests headless against a local OData V4 mock. The other examples are reviewed or
   scanned, not run ([Review status](#review-status)).
-- **Latest release:** none yet.
+- **Latest release:** [v2026.12.23](https://github.com/serhatmercan/UIGuide/releases/tag/v2026.12.23).
 
 **Start here → [`TOOLS/` control index (123 controls)](TOOLS/README.md)**
 
